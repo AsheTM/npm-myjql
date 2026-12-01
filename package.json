@@ -1,7 +1,7 @@
 {
   "name": "myjql",
   "version": "1.0.4",
-  "description": "",
+  "description": "Chain methods to build and run MySQL queries.",
   "main": "index.js",
   "scripts": {
     "build": "babel build.js -o ./index.js",
@@ -9,12 +9,12 @@
   },
   "author": {
     "name": "DAWOUD Haitham",
-    "email": "haithemalidaoud@gmail.com"
+    "email": "contact@ashetm.com"
   },
   "contributors": [
     {
       "name": "DAWOUD Haitham",
-      "email": "haithemalidaoud@gmail.com"
+      "email": "contact@ashetm.com"
     },
     {
       "name": "EL ALAMI Mouaad",
@@ -23,11 +23,23 @@
   ],
   "keywords": [
     "mysql",
-    "js",
-    "database",
-    "sql"
+    "sql",
+    "query-builder",
+    "fluent",
+    "chainable",
+    "crud",
+    "promise",
+    "database"
   ],
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AsheTM/npm-myjql.git"
+  },
+  "homepage": "https://github.com/AsheTM/npm-myjql#readme",
+  "bugs": {
+    "url": "https://github.com/AsheTM/npm-myjql/issues"
+  },
   "dependencies": {
     "lodash": ">=4.17.19",
     "mysql": "^2.17.1"
