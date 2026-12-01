@@ -48,7 +48,6 @@ export function execute(statement, args) {
         query(statement._query, args, (error, result, fields) => {
             if(error) 
                 return reject(error);
-            console.log(statement._query);
             count(statement._table).then(total => resolve({
                 data:           result, 
                 [ALIAS.LENGTH]: result.length, 
