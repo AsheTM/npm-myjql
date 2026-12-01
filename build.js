@@ -41,20 +41,20 @@ export const ORDER = {
     DESC:   "DESC", 
 };
 
-export function execute(query, args) {
+export function execute(statement, args) {
     return new Promise((resolve, reject) => {
-        query(query._query, args, async (error, result, fields) => {
+        query(statement._query, args, (error, result, fields) => {
             if(error) 
                 reject(error);
-            console.log(query._query);
-            resolve({
+            console.log(statement._query);
+            count(statement._table).then(total => resolve({
                 data:           result, 
                 [ALIAS.LENGTH]: result.length, 
-                [ALIAS.COUNT]:  await count(query._table), 
-                [ALIAS.PAGE]:   query._page, 
-                [ALIAS.SIZE]:   query._size, 
-                [ALIAS.SORT]:   query._sort
-            });
+                [ALIAS.COUNT]:  total, 
+                [ALIAS.PAGE]:   statement._page, 
+                [ALIAS.SIZE]:   statement._size, 
+                [ALIAS.SORT]:   statement._sort
+            }), reject);
         });
     });
 }

@@ -57,3 +57,18 @@ test('update with one column', () => {
 test('Query.of keeps the given string', () => {
     assert.equal(String(Query.of('SELECT 1')), 'SELECT 1');
 });
+
+test('exec sends the SQL and resolves with the rows and the count', async () => {
+    const calls = fakeConnection((sql, args, callback) =>
+        callback(null, sql.startsWith('SELECT COUNT') ? [{ __count__: 5 }] : [{ id: 1 }]));
+    const result = await Query.select('*').from('t').exec();
+    assert.deepEqual(calls[0], { sql: 'SELECT * FROM t', args: [] });
+    assert.deepEqual(result, {
+        data: [{ id: 1 }],
+        __length__: 1,
+        __count__: 5,
+        __page__: 0,
+        __size__: null,
+        __sort__: 'ASC'
+    });
+});

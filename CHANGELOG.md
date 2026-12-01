@@ -7,3 +7,4 @@ All notable changes to this project are documented in this file. The format foll
 ### Fixed
 
 - The internal `query()` helper now sends the SQL through the connection instead of returning an unbound function (#8).
+- `exec()` runs the query instead of throwing `query is not a function`, and no longer needs `regeneratorRuntime` (#9).
