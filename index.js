@@ -68,7 +68,6 @@ function execute(statement, args) {
   return new Promise(function (resolve, reject) {
     query(statement._query, args, function (error, result, fields) {
       if (error) return reject(error);
-      console.log(statement._query);
       count(statement._table).then(function (total) {
         var _resolve;
 

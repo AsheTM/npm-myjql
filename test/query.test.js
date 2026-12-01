@@ -90,3 +90,10 @@ test('connect is a named export and stays the default export', () => {
     assert.equal(typeof myjql.connect, 'function');
     assert.equal(myjql.default, myjql.connect);
 });
+
+test('exec does not write to the console', async (t) => {
+    const log = t.mock.method(console, 'log', () => {});
+    fakeConnection((sql, args, callback) => callback(null, [{ __count__: 0 }]));
+    await Query.select('*').from('t').exec();
+    assert.equal(log.mock.callCount(), 0);
+});
