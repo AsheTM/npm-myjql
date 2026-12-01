@@ -30,7 +30,9 @@ function connect(connectionConfig) {
 }
 
 function query() {
-  return My.SQL.query;
+  var _My$SQL;
+
+  return (_My$SQL = My.SQL).query.apply(_My$SQL, arguments);
 }
 
 function throwErrorWrongArgs() {
