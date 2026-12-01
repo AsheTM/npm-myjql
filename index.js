@@ -42,7 +42,7 @@ function throwErrorWrongArgs() {
 function count(table) {
   return new Promise(function (resolve, reject) {
     query("SELECT COUNT(*) as ".concat(ALIAS.COUNT, " FROM ").concat(table), function (error, result, fields) {
-      if (error) reject(error);
+      if (error) return reject(error);
       resolve(result[0][ALIAS.COUNT]);
     });
   });
@@ -64,7 +64,7 @@ exports.ORDER = ORDER;
 function execute(statement, args) {
   return new Promise(function (resolve, reject) {
     query(statement._query, args, function (error, result, fields) {
-      if (error) reject(error);
+      if (error) return reject(error);
       console.log(statement._query);
       count(statement._table).then(function (total) {
         var _resolve;

@@ -72,3 +72,16 @@ test('exec sends the SQL and resolves with the rows and the count', async () => 
         __sort__: 'ASC'
     });
 });
+
+test('exec rejects with the MySQL error of the query', async () => {
+    const error = new Error('ER_NO_SUCH_TABLE');
+    fakeConnection((sql, args, callback) => callback(error));
+    await assert.rejects(Query.select('*').from('t').exec(), error);
+});
+
+test('exec rejects with the MySQL error of the count', async () => {
+    const error = new Error('ER_LOCK_WAIT_TIMEOUT');
+    fakeConnection((sql, args, callback) =>
+        sql.startsWith('SELECT COUNT') ? callback(error) : callback(null, []));
+    await assert.rejects(Query.select('*').from('t').exec(), error);
+});
