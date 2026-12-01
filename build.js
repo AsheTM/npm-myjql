@@ -6,9 +6,11 @@ var My = Object.seal({
     SQL: null
 });
 
-export default function connect(connectionConfig) {
+export function connect(connectionConfig) {
     return My.SQL = connection.createConnection(connectionConfig)
 }
+
+export default connect;
 
 function query(...args) {
     return My.SQL.query(...args);

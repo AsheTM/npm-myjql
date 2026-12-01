@@ -19,7 +19,7 @@ function fakeConnection(respond) {
             setImmediate(() => respond(sql, args, callback));
         }
     });
-    (myjql.connect || myjql.default)({});
+    myjql.connect({});
     mysql.createConnection = original;
     return calls;
 }
@@ -84,4 +84,9 @@ test('exec rejects with the MySQL error of the count', async () => {
     fakeConnection((sql, args, callback) =>
         sql.startsWith('SELECT COUNT') ? callback(error) : callback(null, []));
     await assert.rejects(Query.select('*').from('t').exec(), error);
+});
+
+test('connect is a named export and stays the default export', () => {
+    assert.equal(typeof myjql.connect, 'function');
+    assert.equal(myjql.default, myjql.connect);
 });
