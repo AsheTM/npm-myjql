@@ -11,3 +11,7 @@ All notable changes to this project are documented in this file. The format foll
 - `exec()` rejects with the MySQL error instead of throwing a `TypeError` after rejecting (#10).
 - `require('myjql').connect` works as the README shows; the default export is kept (#11).
 - `exec()` no longer prints each query with `console.log` (#12).
+
+### Changed
+
+- `package.json` has a description, repository, homepage and bugs links, updated keywords and the author email `contact@ashetm.com` (#13).
