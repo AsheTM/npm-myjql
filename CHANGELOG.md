@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Fixed
+
+- The internal `query()` helper now sends the SQL through the connection instead of returning an unbound function (#8).
+- `exec()` runs the query instead of throwing `query is not a function`, and no longer needs `regeneratorRuntime` (#9).
+- `exec()` rejects with the MySQL error instead of throwing a `TypeError` after rejecting (#10).
+- `require('myjql').connect` works as the README shows; the default export is kept (#11).
+- `exec()` no longer prints each query with `console.log` (#12).
+
+### Changed
+
+- `package.json` has a description, repository, homepage and bugs links, updated keywords and the author email `contact@ashetm.com` (#13).

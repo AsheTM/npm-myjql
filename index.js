@@ -3,9 +3,9 @@
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-exports["default"] = connect;
+exports.connect = connect;
 exports.execute = execute;
-exports.Query = exports.ORDER = void 0;
+exports.Query = exports.ORDER = exports["default"] = void 0;
 
 var _lodash = _interopRequireDefault(require("lodash"));
 
@@ -29,8 +29,13 @@ function connect(connectionConfig) {
   return My.SQL = _mysql["default"].createConnection(connectionConfig);
 }
 
+var _default = connect;
+exports["default"] = _default;
+
 function query() {
-  return My.SQL.query;
+  var _My$SQL;
+
+  return (_My$SQL = My.SQL).query.apply(_My$SQL, arguments);
 }
 
 function throwErrorWrongArgs() {
@@ -40,7 +45,7 @@ function throwErrorWrongArgs() {
 function count(table) {
   return new Promise(function (resolve, reject) {
     query("SELECT COUNT(*) as ".concat(ALIAS.COUNT, " FROM ").concat(table), function (error, result, fields) {
-      if (error) reject(error);
+      if (error) return reject(error);
       resolve(result[0][ALIAS.COUNT]);
     });
   });
@@ -59,49 +64,17 @@ var ORDER = {
 };
 exports.ORDER = ORDER;
 
-function execute(query, args) {
+function execute(statement, args) {
   return new Promise(function (resolve, reject) {
-    query(query._query, args, function _callee(error, result, fields) {
-      var _resolve;
+    query(statement._query, args, function (error, result, fields) {
+      if (error) return reject(error);
+      count(statement._table).then(function (total) {
+        var _resolve;
 
-      return regeneratorRuntime.async(function _callee$(_context) {
-        while (1) {
-          switch (_context.prev = _context.next) {
-            case 0:
-              if (error) reject(error);
-              console.log(query._query);
-              _context.t0 = resolve;
-              _resolve = {
-                data: result
-              };
-
-              _defineProperty(_resolve, ALIAS.LENGTH, result.length);
-
-              _context.t1 = _defineProperty;
-              _context.t2 = _resolve;
-              _context.t3 = ALIAS.COUNT;
-              _context.next = 10;
-              return regeneratorRuntime.awrap(count(query._table));
-
-            case 10:
-              _context.t4 = _context.sent;
-              (0, _context.t1)(_context.t2, _context.t3, _context.t4);
-
-              _defineProperty(_resolve, ALIAS.PAGE, query._page);
-
-              _defineProperty(_resolve, ALIAS.SIZE, query._size);
-
-              _defineProperty(_resolve, ALIAS.SORT, query._sort);
-
-              _context.t5 = _resolve;
-              (0, _context.t0)(_context.t5);
-
-            case 17:
-            case "end":
-              return _context.stop();
-          }
-        }
-      });
+        return resolve((_resolve = {
+          data: result
+        }, _defineProperty(_resolve, ALIAS.LENGTH, result.length), _defineProperty(_resolve, ALIAS.COUNT, total), _defineProperty(_resolve, ALIAS.PAGE, statement._page), _defineProperty(_resolve, ALIAS.SIZE, statement._size), _defineProperty(_resolve, ALIAS.SORT, statement._sort), _resolve));
+      }, reject);
     });
   });
 } // CREATING A QUERY

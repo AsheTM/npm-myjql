@@ -6,12 +6,14 @@ var My = Object.seal({
     SQL: null
 });
 
-export default function connect(connectionConfig) {
+export function connect(connectionConfig) {
     return My.SQL = connection.createConnection(connectionConfig)
 }
 
-function query() {
-    return My.SQL.query;
+export default connect;
+
+function query(...args) {
+    return My.SQL.query(...args);
 }
 
 function throwErrorWrongArgs() {
@@ -22,7 +24,7 @@ function count(table) {
     return new Promise((resolve, reject) => {
         query(`SELECT COUNT(*) as ${ ALIAS.COUNT } FROM ${ table }`, (error, result, fields) => {
             if(error) 
-                reject(error);
+                return reject(error);
             resolve(result[0][ALIAS.COUNT]);
         });
     });
@@ -41,20 +43,19 @@ export const ORDER = {
     DESC:   "DESC", 
 };
 
-export function execute(query, args) {
+export function execute(statement, args) {
     return new Promise((resolve, reject) => {
-        query(query._query, args, async (error, result, fields) => {
+        query(statement._query, args, (error, result, fields) => {
             if(error) 
-                reject(error);
-            console.log(query._query);
-            resolve({
+                return reject(error);
+            count(statement._table).then(total => resolve({
                 data:           result, 
                 [ALIAS.LENGTH]: result.length, 
-                [ALIAS.COUNT]:  await count(query._table), 
-                [ALIAS.PAGE]:   query._page, 
-                [ALIAS.SIZE]:   query._size, 
-                [ALIAS.SORT]:   query._sort
-            });
+                [ALIAS.COUNT]:  total, 
+                [ALIAS.PAGE]:   statement._page, 
+                [ALIAS.SIZE]:   statement._size, 
+                [ALIAS.SORT]:   statement._sort
+            }), reject);
         });
     });
 }

@@ -1,0 +1,99 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const mysql = require('mysql');
+const myjql = require('..');
+
+const { Query } = myjql;
+
+// Replaces mysql.createConnection with a fake whose query() answers from `respond`.
+function fakeConnection(respond) {
+    const calls = [];
+    const original = mysql.createConnection;
+    mysql.createConnection = () => ({
+        query(sql, args, callback) {
+            if (typeof args === 'function') {
+                callback = args;
+                args = undefined;
+            }
+            calls.push({ sql, args });
+            setImmediate(() => respond(sql, args, callback));
+        }
+    });
+    myjql.connect({});
+    mysql.createConnection = original;
+    return calls;
+}
+
+test('select with a string of columns', () => {
+    assert.equal(String(Query.select('a, b').from('t')), 'SELECT a, b FROM t');
+});
+
+test('select with where and and', () => {
+    const query = Query.select('*').from('t')
+        .where().attr('x').eq(1)
+        .and().attr('y').like('%z');
+    assert.equal(String(query), "SELECT * FROM t WHERE x = 1 AND y LIKE '%z'");
+});
+
+test('where with gt, gte, lt and lte', () => {
+    assert.equal(String(Query.select('*').from('t').where().attr('a').gt(1)), 'SELECT * FROM t WHERE a > 1');
+    assert.equal(String(Query.select('*').from('t').where().attr('a').gte(1)), 'SELECT * FROM t WHERE a >= 1');
+    assert.equal(String(Query.select('*').from('t').where().attr('a').lt(1)), 'SELECT * FROM t WHERE a < 1');
+    assert.equal(String(Query.select('*').from('t').where().attr('a').lte(1)), 'SELECT * FROM t WHERE a <= 1');
+});
+
+test('limit with size and page', () => {
+    assert.equal(String(Query.select('*').from('t').limit(2, 10)), 'SELECT * FROM t LIMIT 18,2');
+});
+
+test('sort ascending', () => {
+    assert.equal(String(Query.select('*').from('t').sortAsc('a')), 'SELECT * FROM t ORDER BY a ASC');
+});
+
+test('update with one column', () => {
+    assert.equal(String(Query.update('t').set('a', 'b')), "UPDATE t SET a = 'b'");
+});
+
+test('Query.of keeps the given string', () => {
+    assert.equal(String(Query.of('SELECT 1')), 'SELECT 1');
+});
+
+test('exec sends the SQL and resolves with the rows and the count', async () => {
+    const calls = fakeConnection((sql, args, callback) =>
+        callback(null, sql.startsWith('SELECT COUNT') ? [{ __count__: 5 }] : [{ id: 1 }]));
+    const result = await Query.select('*').from('t').exec();
+    assert.deepEqual(calls[0], { sql: 'SELECT * FROM t', args: [] });
+    assert.deepEqual(result, {
+        data: [{ id: 1 }],
+        __length__: 1,
+        __count__: 5,
+        __page__: 0,
+        __size__: null,
+        __sort__: 'ASC'
+    });
+});
+
+test('exec rejects with the MySQL error of the query', async () => {
+    const error = new Error('ER_NO_SUCH_TABLE');
+    fakeConnection((sql, args, callback) => callback(error));
+    await assert.rejects(Query.select('*').from('t').exec(), error);
+});
+
+test('exec rejects with the MySQL error of the count', async () => {
+    const error = new Error('ER_LOCK_WAIT_TIMEOUT');
+    fakeConnection((sql, args, callback) =>
+        sql.startsWith('SELECT COUNT') ? callback(error) : callback(null, []));
+    await assert.rejects(Query.select('*').from('t').exec(), error);
+});
+
+test('connect is a named export and stays the default export', () => {
+    assert.equal(typeof myjql.connect, 'function');
+    assert.equal(myjql.default, myjql.connect);
+});
+
+test('exec does not write to the console', async (t) => {
+    const log = t.mock.method(console, 'log', () => {});
+    fakeConnection((sql, args, callback) => callback(null, [{ __count__: 0 }]));
+    await Query.select('*').from('t').exec();
+    assert.equal(log.mock.callCount(), 0);
+});
