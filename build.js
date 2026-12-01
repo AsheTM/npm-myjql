@@ -22,7 +22,7 @@ function count(table) {
     return new Promise((resolve, reject) => {
         query(`SELECT COUNT(*) as ${ ALIAS.COUNT } FROM ${ table }`, (error, result, fields) => {
             if(error) 
-                reject(error);
+                return reject(error);
             resolve(result[0][ALIAS.COUNT]);
         });
     });
@@ -45,7 +45,7 @@ export function execute(statement, args) {
     return new Promise((resolve, reject) => {
         query(statement._query, args, (error, result, fields) => {
             if(error) 
-                reject(error);
+                return reject(error);
             console.log(statement._query);
             count(statement._table).then(total => resolve({
                 data:           result, 
