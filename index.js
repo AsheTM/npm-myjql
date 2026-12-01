@@ -3,9 +3,9 @@
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-exports["default"] = connect;
+exports.connect = connect;
 exports.execute = execute;
-exports.Query = exports.ORDER = void 0;
+exports.Query = exports.ORDER = exports["default"] = void 0;
 
 var _lodash = _interopRequireDefault(require("lodash"));
 
@@ -28,6 +28,9 @@ var My = Object.seal({
 function connect(connectionConfig) {
   return My.SQL = _mysql["default"].createConnection(connectionConfig);
 }
+
+var _default = connect;
+exports["default"] = _default;
 
 function query() {
   var _My$SQL;
