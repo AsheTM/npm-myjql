@@ -1,0 +1,9 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Fixed
+
+- The internal `query()` helper now sends the SQL through the connection instead of returning an unbound function (#8).

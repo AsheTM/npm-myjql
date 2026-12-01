@@ -10,8 +10,8 @@ export default function connect(connectionConfig) {
     return My.SQL = connection.createConnection(connectionConfig)
 }
 
-function query() {
-    return My.SQL.query;
+function query(...args) {
+    return My.SQL.query(...args);
 }
 
 function throwErrorWrongArgs() {
