@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+- String values in `eq()`, `like()` and `set()` are escaped with `mysql.escape`, which closes an SQL injection (#16).
+
 ## [1.0.5] - 2026-12-01
 
 ### Fixed

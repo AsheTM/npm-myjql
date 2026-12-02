@@ -345,7 +345,7 @@ class Statment {
                 value = val;
                 break;
             case _.isString(val): 
-                value = `'${ val }'`;
+                value = connection.escape(String(val));
                 break;
             default: 
                 throwErrorWrongArgs();
@@ -442,7 +442,7 @@ class Statment {
             case _.isNumber(val): 
             case _.isBoolean(val): 
             case _.isString(val): 
-                value = `'${ val }'`;
+                value = connection.escape(String(val));
                 break;
             default: 
                 throwErrorWrongArgs();
@@ -532,7 +532,7 @@ class Update {
                 columns = [
                     {
                         column: col, 
-                        value:  _.isString(val) ? `'${ val }'` : val
+                        value:  _.isString(val) ? connection.escape(val) : val
                     }
                 ]; 
                 break;
@@ -542,7 +542,7 @@ class Update {
                         continue;
                     columns.push({
                         column, 
-                        value:  _.isString(col[column]) ? `'${ col[column] }'` : col[column]
+                        value:  _.isString(col[column]) ? connection.escape(col[column]) : col[column]
                     });
                 break;
             default: 
