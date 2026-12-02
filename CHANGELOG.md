@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+- String values in `eq()`, `like()` and `set()` are escaped with `mysql.escape`, which closes an SQL injection (#16).
+- String values in `gt()`, `gte()`, `lt()` and `lte()` are quoted and escaped instead of being pasted into the SQL (#17).
+- Plain table and column names are escaped with `mysql.escapeId` (`a` becomes `` `a` ``, `t.a` becomes `` `t`.`a` ``). `*` and expressions such as `COUNT(*)` are kept as written (#18).
+- `lodash` upgraded to `^4.18.1` and `mysql` to `^2.18.1`: `npm audit --omit=dev` reports no vulnerabilities (#19).
+
+### Changed
+
+- Lockfile refreshed with `npm audit fix`: the build tools have no known vulnerabilities. `index.js` is rebuilt with the newer Babel; the output is the same ES5 code (#20).
+- Keywords `escape` and `sql-injection` added (#21).
+
 ## [1.0.5] - 2026-12-01
 
 ### Fixed
