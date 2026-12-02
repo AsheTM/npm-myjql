@@ -25,33 +25,33 @@ function fakeConnection(respond) {
 }
 
 test('select with a string of columns', () => {
-    assert.equal(String(Query.select('a, b').from('t')), 'SELECT a, b FROM t');
+    assert.equal(String(Query.select('a, b').from('t')), 'SELECT `a`, `b` FROM `t`');
 });
 
 test('select with where and and', () => {
     const query = Query.select('*').from('t')
         .where().attr('x').eq(1)
         .and().attr('y').like('%z');
-    assert.equal(String(query), "SELECT * FROM t WHERE x = 1 AND y LIKE '%z'");
+    assert.equal(String(query), "SELECT * FROM `t` WHERE `x` = 1 AND `y` LIKE '%z'");
 });
 
 test('where with gt, gte, lt and lte', () => {
-    assert.equal(String(Query.select('*').from('t').where().attr('a').gt(1)), 'SELECT * FROM t WHERE a > 1');
-    assert.equal(String(Query.select('*').from('t').where().attr('a').gte(1)), 'SELECT * FROM t WHERE a >= 1');
-    assert.equal(String(Query.select('*').from('t').where().attr('a').lt(1)), 'SELECT * FROM t WHERE a < 1');
-    assert.equal(String(Query.select('*').from('t').where().attr('a').lte(1)), 'SELECT * FROM t WHERE a <= 1');
+    assert.equal(String(Query.select('*').from('t').where().attr('a').gt(1)), 'SELECT * FROM `t` WHERE `a` > 1');
+    assert.equal(String(Query.select('*').from('t').where().attr('a').gte(1)), 'SELECT * FROM `t` WHERE `a` >= 1');
+    assert.equal(String(Query.select('*').from('t').where().attr('a').lt(1)), 'SELECT * FROM `t` WHERE `a` < 1');
+    assert.equal(String(Query.select('*').from('t').where().attr('a').lte(1)), 'SELECT * FROM `t` WHERE `a` <= 1');
 });
 
 test('limit with size and page', () => {
-    assert.equal(String(Query.select('*').from('t').limit(2, 10)), 'SELECT * FROM t LIMIT 18,2');
+    assert.equal(String(Query.select('*').from('t').limit(2, 10)), 'SELECT * FROM `t` LIMIT 18,2');
 });
 
 test('sort ascending', () => {
-    assert.equal(String(Query.select('*').from('t').sortAsc('a')), 'SELECT * FROM t ORDER BY a ASC');
+    assert.equal(String(Query.select('*').from('t').sortAsc('a')), 'SELECT * FROM `t` ORDER BY `a` ASC');
 });
 
 test('update with one column', () => {
-    assert.equal(String(Query.update('t').set('a', 'b')), "UPDATE t SET a = 'b'");
+    assert.equal(String(Query.update('t').set('a', 'b')), "UPDATE `t` SET `a` = 'b'");
 });
 
 test('Query.of keeps the given string', () => {
@@ -62,7 +62,7 @@ test('exec sends the SQL and resolves with the rows and the count', async () => 
     const calls = fakeConnection((sql, args, callback) =>
         callback(null, sql.startsWith('SELECT COUNT') ? [{ __count__: 5 }] : [{ id: 1 }]));
     const result = await Query.select('*').from('t').exec();
-    assert.deepEqual(calls[0], { sql: 'SELECT * FROM t', args: [] });
+    assert.deepEqual(calls[0], { sql: 'SELECT * FROM `t`', args: [] });
     assert.deepEqual(result, {
         data: [{ id: 1 }],
         __length__: 1,
@@ -101,16 +101,21 @@ test('exec does not write to the console', async (t) => {
 test('eq, like and set escape string values', () => {
     const evil = "x' OR '1'='1";
     assert.equal(String(Query.select('*').from('t').where().attr('a').eq(evil)),
-        "SELECT * FROM t WHERE a = 'x\\' OR \\'1\\'=\\'1'");
+        "SELECT * FROM `t` WHERE `a` = 'x\\' OR \\'1\\'=\\'1'");
     assert.equal(String(Query.select('*').from('t').where().attr('a').like(evil)),
-        "SELECT * FROM t WHERE a LIKE 'x\\' OR \\'1\\'=\\'1'");
+        "SELECT * FROM `t` WHERE `a` LIKE 'x\\' OR \\'1\\'=\\'1'");
     assert.equal(String(Query.update('t').set('a', evil)),
-        "UPDATE t SET a = 'x\\' OR \\'1\\'=\\'1'");
+        "UPDATE `t` SET `a` = 'x\\' OR \\'1\\'=\\'1'");
 });
 
 test('gt, gte, lt and lte quote and escape strings', () => {
     assert.equal(String(Query.select('*').from('t').where().attr('a').gt('0 OR 1=1')),
-        "SELECT * FROM t WHERE a > '0 OR 1=1'");
+        "SELECT * FROM `t` WHERE `a` > '0 OR 1=1'");
     assert.equal(String(Query.select('*').from('t').where().attr('a').lte("1' --")),
-        "SELECT * FROM t WHERE a <= '1\\' --'");
+        "SELECT * FROM `t` WHERE `a` <= '1\\' --'");
+});
+
+test('table and column names are escaped, * and expressions are kept', () => {
+    assert.equal(String(Query.select('t.a, COUNT(*) AS n').from('db.t')),
+        'SELECT `t`.`a`, COUNT(*) AS n FROM `db`.`t`');
 });
