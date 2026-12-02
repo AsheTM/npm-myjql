@@ -11,6 +11,10 @@ All notable changes to this project are documented in this file. The format foll
 - Plain table and column names are escaped with `mysql.escapeId` (`a` becomes `` `a` ``, `t.a` becomes `` `t`.`a` ``). `*` and expressions such as `COUNT(*)` are kept as written (#18).
 - `lodash` upgraded to `^4.18.1` and `mysql` to `^2.18.1`: `npm audit --omit=dev` reports no vulnerabilities (#19).
 
+### Changed
+
+- Lockfile refreshed with `npm audit fix`: the build tools have no known vulnerabilities. `index.js` is rebuilt with the newer Babel; the output is the same ES5 code (#20).
+
 ## [1.0.5] - 2026-12-01
 
 ### Fixed
