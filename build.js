@@ -16,13 +16,23 @@ function query(...args) {
     return My.SQL.query(...args);
 }
 
+// Escapes plain table and column names with backticks; keeps `*` and
+// passes expressions (for example `COUNT(*)`) through unchanged.
+function escapeIdentifiers(names) {
+    return String(names)
+        .split(',')
+        .map(name => name.trim())
+        .map(name => /^[\w.]+$/.test(name) ? connection.escapeId(name) : name)
+        .join(', ');
+}
+
 function throwErrorWrongArgs() {
     throw new Error("Wrong args given !");
 }
 
 function count(table) {
     return new Promise((resolve, reject) => {
-        query(`SELECT COUNT(*) as ${ ALIAS.COUNT } FROM ${ table }`, (error, result, fields) => {
+        query(`SELECT COUNT(*) as ${ ALIAS.COUNT } FROM ${ escapeIdentifiers(table) }`, (error, result, fields) => {
             if(error) 
                 return reject(error);
             resolve(result[0][ALIAS.COUNT]);
@@ -98,7 +108,7 @@ export class Query {
             default: 
                 throwErrorWrongArgs();
         }
-        query += ' ' + columns.reduce((acc, val) => (acc ? ', ': '') + val, null);
+        query += ' ' + columns.reduce((acc, val) => (acc ? ', ': '') + escapeIdentifiers(val), null);
         return new Select(new Query(query, columns));
     }
 
@@ -107,7 +117,7 @@ export class Query {
         query._operation = "INSERT";
         switch(true) {
             case _.isString(table): 
-                query._query += (query._table = table) + " ";
+                query._query += escapeIdentifiers(query._table = table) + " ";
             default: 
                 throwErrorWrongArgs();
         }
@@ -124,7 +134,7 @@ export class Query {
             default: 
                 throwErrorWrongArgs();
         }
-        query._query += table + ' ';
+        query._query += escapeIdentifiers(table) + ' ';
         return new Update(query);
     }
 
@@ -210,7 +220,7 @@ export class Query {
                 throwErrorWrongArgs();
         }
         this._sort = sortOrder;
-        this._query += ` ORDER BY ${ column + ' ' + this._sort }`;
+        this._query += ` ORDER BY ${ escapeIdentifiers(column) + ' ' + this._sort }`;
         return this;
     }
 
@@ -283,7 +293,7 @@ class Select {
             case _.isNumber(table): 
             case _.isString(table): 
                 this._query._table = String(table);
-                this._query._query += ' FROM ' + this._query._table;
+                this._query._query += ' FROM ' + escapeIdentifiers(this._query._table);
                 break;
             default: 
                 throwErrorWrongArgs();
@@ -312,7 +322,7 @@ class Where {
          */
         switch(true) {
             case _.isString(col): 
-                this._query._query += `${ col }`;
+                this._query._query += escapeIdentifiers(col);
                 break;
             default: 
                 throwErrorWrongArgs();
@@ -548,7 +558,7 @@ class Update {
             default: 
                 throwErrorWrongArgs();
         }
-        this._query._query += columns.reduce((acc, item) => `${ acc ? acc + ', ' : '' }${ item.column } = ${ item.value }`, null);
+        this._query._query += columns.reduce((acc, item) => `${ acc ? acc + ', ' : '' }${ escapeIdentifiers(item.column) } = ${ item.value }`, null);
         return this._query;
     }
     
@@ -579,7 +589,7 @@ class Delete {
             case _.isNumber(table): 
             case _.isString(table): 
                 this._query._table = String(table);
-                this._query._query += '`' + this._query._table + '` ';
+                this._query._query += escapeIdentifiers(this._query._table) + ' ';
                 break;
             default: 
                 throwErrorWrongArgs();

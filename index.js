@@ -36,6 +36,16 @@ function query() {
   var _My$SQL;
 
   return (_My$SQL = My.SQL).query.apply(_My$SQL, arguments);
+} // Escapes plain table and column names with backticks; keeps `*` and
+// passes expressions (for example `COUNT(*)`) through unchanged.
+
+
+function escapeIdentifiers(names) {
+  return String(names).split(',').map(function (name) {
+    return name.trim();
+  }).map(function (name) {
+    return /^[\w.]+$/.test(name) ? _mysql["default"].escapeId(name) : name;
+  }).join(', ');
 }
 
 function throwErrorWrongArgs() {
@@ -44,7 +54,7 @@ function throwErrorWrongArgs() {
 
 function count(table) {
   return new Promise(function (resolve, reject) {
-    query("SELECT COUNT(*) as ".concat(ALIAS.COUNT, " FROM ").concat(table), function (error, result, fields) {
+    query("SELECT COUNT(*) as ".concat(ALIAS.COUNT, " FROM ").concat(escapeIdentifiers(table)), function (error, result, fields) {
       if (error) return reject(error);
       resolve(result[0][ALIAS.COUNT]);
     });
@@ -202,7 +212,7 @@ function () {
       }
 
       this._sort = sortOrder;
-      this._query += " ORDER BY ".concat(column + ' ' + this._sort);
+      this._query += " ORDER BY ".concat(escapeIdentifiers(column) + ' ' + this._sort);
       return this;
     }
   }, {
@@ -278,7 +288,7 @@ function () {
       }
 
       query += ' ' + columns.reduce(function (acc, val) {
-        return (acc ? ', ' : '') + val;
+        return (acc ? ', ' : '') + escapeIdentifiers(val);
       }, null);
       return new Select(new Query(query, columns));
     }
@@ -290,7 +300,7 @@ function () {
 
       switch (true) {
         case _lodash["default"].isString(table):
-          query._query += (query._table = table) + " ";
+          query._query += escapeIdentifiers(query._table = table) + " ";
 
         default:
           throwErrorWrongArgs();
@@ -313,7 +323,7 @@ function () {
           throwErrorWrongArgs();
       }
 
-      query._query += table + ' ';
+      query._query += escapeIdentifiers(table) + ' ';
       return new Update(query);
     }
   }, {
@@ -366,7 +376,7 @@ function () {
         case _lodash["default"].isNumber(table):
         case _lodash["default"].isString(table):
           this._query._table = String(table);
-          this._query._query += ' FROM ' + this._query._table;
+          this._query._query += ' FROM ' + escapeIdentifiers(this._query._table);
           break;
 
         default:
@@ -404,7 +414,7 @@ function () {
        */
       switch (true) {
         case _lodash["default"].isString(col):
-          this._query._query += "".concat(col);
+          this._query._query += escapeIdentifiers(col);
           break;
 
         default:
@@ -700,7 +710,7 @@ function () {
       }
 
       this._query._query += columns.reduce(function (acc, item) {
-        return "".concat(acc ? acc + ', ' : '').concat(item.column, " = ").concat(item.value);
+        return "".concat(acc ? acc + ', ' : '').concat(escapeIdentifiers(item.column), " = ").concat(item.value);
       }, null);
       return this._query;
     }
@@ -739,7 +749,7 @@ function () {
         case _lodash["default"].isNumber(table):
         case _lodash["default"].isString(table):
           this._query._table = String(table);
-          this._query._query += '`' + this._query._table + '` ';
+          this._query._query += escapeIdentifiers(this._query._table) + ' ';
           break;
 
         default:
