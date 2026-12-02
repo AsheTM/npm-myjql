@@ -29,7 +29,9 @@
     "chainable",
     "crud",
     "promise",
-    "database"
+    "database",
+    "escape",
+    "sql-injection"
   ],
   "license": "ISC",
   "repository": {

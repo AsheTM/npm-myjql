@@ -14,6 +14,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Changed
 
 - Lockfile refreshed with `npm audit fix`: the build tools have no known vulnerabilities. `index.js` is rebuilt with the newer Babel; the output is the same ES5 code (#20).
+- Keywords `escape` and `sql-injection` added (#21).
 
 ## [1.0.5] - 2026-12-01
 
