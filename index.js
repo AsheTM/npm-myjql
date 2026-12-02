@@ -487,7 +487,7 @@ function () {
       switch (true) {
         case _lodash["default"].isString(val) && !Number.isNaN(val):
         case _lodash["default"].isNumber(val):
-          value = val;
+          value = _mysql["default"].escape(val);
           break;
 
         default:
@@ -526,7 +526,7 @@ function () {
       switch (true) {
         case _lodash["default"].isString(val) && !Number.isNaN(val):
         case _lodash["default"].isNumber(val):
-          value = val;
+          value = _mysql["default"].escape(val);
           break;
 
         default:

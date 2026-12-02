@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Security
 
 - String values in `eq()`, `like()` and `set()` are escaped with `mysql.escape`, which closes an SQL injection (#16).
+- String values in `gt()`, `gte()`, `lt()` and `lte()` are quoted and escaped instead of being pasted into the SQL (#17).
 
 ## [1.0.5] - 2026-12-01
 

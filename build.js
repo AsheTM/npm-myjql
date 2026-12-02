@@ -379,7 +379,7 @@ class Statment {
         switch(true) {
             case _.isString(val) && !Number.isNaN(val): 
             case _.isNumber(val): 
-                value = val;
+                value = connection.escape(val);
                 break;
             default: 
                 throwErrorWrongArgs();
@@ -413,7 +413,7 @@ class Statment {
         switch(true) {
             case _.isString(val) && !Number.isNaN(val): 
             case _.isNumber(val): 
-                value = val;
+                value = connection.escape(val);
                 break;
             default: 
                 throwErrorWrongArgs();

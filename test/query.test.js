@@ -107,3 +107,10 @@ test('eq, like and set escape string values', () => {
     assert.equal(String(Query.update('t').set('a', evil)),
         "UPDATE t SET a = 'x\\' OR \\'1\\'=\\'1'");
 });
+
+test('gt, gte, lt and lte quote and escape strings', () => {
+    assert.equal(String(Query.select('*').from('t').where().attr('a').gt('0 OR 1=1')),
+        "SELECT * FROM t WHERE a > '0 OR 1=1'");
+    assert.equal(String(Query.select('*').from('t').where().attr('a').lte("1' --")),
+        "SELECT * FROM t WHERE a <= '1\\' --'");
+});
