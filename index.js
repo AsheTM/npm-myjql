@@ -3,43 +3,34 @@
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
+exports.Query = exports.ORDER = void 0;
 exports.connect = connect;
+exports["default"] = void 0;
 exports.execute = execute;
-exports.Query = exports.ORDER = exports["default"] = void 0;
-
 var _lodash = _interopRequireDefault(require("lodash"));
-
 var _mysql = _interopRequireDefault(require("mysql"));
-
-function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { "default": obj }; }
-
-function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
-
-function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
-
-function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
-
-function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
-
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
+function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
+function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
 var My = Object.seal({
   SQL: null
 });
-
 function connect(connectionConfig) {
   return My.SQL = _mysql["default"].createConnection(connectionConfig);
 }
-
-var _default = connect;
-exports["default"] = _default;
-
+var _default = exports["default"] = connect;
 function query() {
   var _My$SQL;
-
   return (_My$SQL = My.SQL).query.apply(_My$SQL, arguments);
-} // Escapes plain table and column names with backticks; keeps `*` and
+}
+
+// Escapes plain table and column names with backticks; keeps `*` and
 // passes expressions (for example `COUNT(*)`) through unchanged.
-
-
 function escapeIdentifiers(names) {
   return String(names).split(',').map(function (name) {
     return name.trim();
@@ -47,11 +38,9 @@ function escapeIdentifiers(names) {
     return /^[\w.]+$/.test(name) ? _mysql["default"].escapeId(name) : name;
   }).join(', ');
 }
-
 function throwErrorWrongArgs() {
   throw new Error("Wrong args given !");
 }
-
 function count(table) {
   return new Promise(function (resolve, reject) {
     query("SELECT COUNT(*) as ".concat(ALIAS.COUNT, " FROM ").concat(escapeIdentifiers(table)), function (error, result, fields) {
@@ -60,7 +49,6 @@ function count(table) {
     });
   });
 }
-
 var ALIAS = {
   LENGTH: '__length__',
   COUNT: '__count__',
@@ -68,60 +56,44 @@ var ALIAS = {
   SIZE: '__size__',
   SORT: '__sort__'
 };
-var ORDER = {
+var ORDER = exports.ORDER = {
   ASC: "ASC",
   DESC: "DESC"
 };
-exports.ORDER = ORDER;
-
 function execute(statement, args) {
   return new Promise(function (resolve, reject) {
     query(statement._query, args, function (error, result, fields) {
       if (error) return reject(error);
       count(statement._table).then(function (total) {
         var _resolve;
-
         return resolve((_resolve = {
           data: result
         }, _defineProperty(_resolve, ALIAS.LENGTH, result.length), _defineProperty(_resolve, ALIAS.COUNT, total), _defineProperty(_resolve, ALIAS.PAGE, statement._page), _defineProperty(_resolve, ALIAS.SIZE, statement._size), _defineProperty(_resolve, ALIAS.SORT, statement._sort), _resolve));
       }, reject);
     });
   });
-} // CREATING A QUERY
+}
+
+// CREATING A QUERY
 //////////////////////////////////////////////////////
-
-
-var Query =
-/*#__PURE__*/
-function () {
+var Query = exports.Query = /*#__PURE__*/function () {
   function Query(query) {
     var col = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : [];
-
     _classCallCheck(this, Query);
-
     this._operation = null; // Operation (SELECT, UPDATE, DELETE, INSERT)
-
     switch (false) {
       case _lodash["default"].isArray(col):
       case _lodash["default"].isString(query):
         throwErrorWrongArgs();
     }
-
     this._query = query; // String
-
     this._col = col; // Array of String
-
     this._table = ''; // String
-
     this._page = 0; // Number
-
     this._size = null; // Number
-
     this._sort = ORDER.ASC; // Oreder enum
-
     this._where = null; // Where instance
   }
-
   _createClass(Query, [{
     key: "where",
     value: function where() {
@@ -141,7 +113,6 @@ function () {
         this._query += ' AND ';
         return this._where;
       }
-
       return this;
     }
   }, {
@@ -152,7 +123,6 @@ function () {
         size: null
       };
       var arg2 = arguments.length > 1 ? arguments[1] : undefined;
-
       /**
        *  @argument       arg1
        *  @type           number | { page: number, size: number }
@@ -166,18 +136,15 @@ function () {
        */
       this._size = +arg1.size || Number(arg1) || +this._size;
       this._page = (Number(arg2) || +arg1.page || +this._page) - 1;
-
       switch (true) {
         case this._page < 0:
         case this._size <= 0:
           this._page = 1;
           this._size = null;
           break;
-
         case _lodash["default"].isNumber(this._size) && _lodash["default"].isNumber(this._page):
           this._query += " LIMIT ".concat(this._page * this._size + ',' + this._size);
       }
-
       return this;
     }
   }, {
@@ -195,22 +162,18 @@ function () {
        *  @returns        Query instance
        */
       var column = '',
-          sortOrder = _lodash["default"].isObject(order) ? order.sort : ORDER.ASC;
-
+        sortOrder = _lodash["default"].isObject(order) ? order.sort : ORDER.ASC;
       switch (true) {
         case _lodash["default"].isArray(col):
           col = col.reduce(function (acc, c) {
             return acc + ', ' + c;
           }, '');
-
         case _lodash["default"].isString(col):
           column += col;
           break;
-
         default:
           throwErrorWrongArgs();
       }
-
       this._sort = sortOrder;
       this._query += " ORDER BY ".concat(escapeIdentifiers(column) + ' ' + this._sort);
       return this;
@@ -244,7 +207,6 @@ function () {
        *  @returns        
        */
       var array = [];
-
       switch (true) {
         case _lodash["default"].isString(arg):
         case _lodash["default"].isNumber(arg):
@@ -253,7 +215,6 @@ function () {
           array = _lodash["default"].flattenDepth([arg], Infinity);
           break;
       }
-
       return execute(this, array);
     }
   }, {
@@ -274,19 +235,16 @@ function () {
     value: function select() {
       var cols = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : '*';
       var columns = [],
-          query = 'SELECT';
+        query = 'SELECT';
       this._operation = 'SELECT';
-
       switch (true) {
         case _lodash["default"].isArray(cols):
         case _lodash["default"].isString(cols):
           columns = _lodash["default"].flattenDepth([cols], Infinity);
           break;
-
         default:
           throwErrorWrongArgs();
       }
-
       query += ' ' + columns.reduce(function (acc, val) {
         return (acc ? ', ' : '') + escapeIdentifiers(val);
       }, null);
@@ -297,15 +255,12 @@ function () {
     value: function insert(table) {
       var query = new Query("INSERT INTO ");
       query._operation = "INSERT";
-
       switch (true) {
         case _lodash["default"].isString(table):
           query._query += escapeIdentifiers(query._table = table) + " ";
-
         default:
           throwErrorWrongArgs();
       }
-
       return new Insert(query);
     }
   }, {
@@ -313,16 +268,13 @@ function () {
     value: function update(table) {
       var query = new Query('UPDATE ');
       this._operation = 'UPDATE';
-
       switch (true) {
         case _lodash["default"].isString(table):
           query._table = table;
           break;
-
         default:
           throwErrorWrongArgs();
       }
-
       query._query += escapeIdentifiers(table) + ' ';
       return new Update(query);
     }
@@ -331,38 +283,27 @@ function () {
     value: function _delete(table) {
       var deleteFrom = new Delete(this._query);
       this._operation = 'DELETE';
-
       switch (true) {
         case _lodash["default"].isString(table):
           return deleteFrom.from(table);
-
         default:
           return deleteFrom;
       }
     }
   }]);
-
   return Query;
 }(); //////////////////////////////////////////////////////
 // SELECT
 //////////////////////////////////////////////////////
-
-
-exports.Query = Query;
-
-var Select =
-/*#__PURE__*/
-function () {
+var Select = /*#__PURE__*/function () {
   function Select(query) {
     _classCallCheck(this, Select);
-
     /**
      *  @argument       query
      *  @type           Query instance
      */
     this._query = query;
   }
-
   _createClass(Select, [{
     key: "from",
     value: function from(table) {
@@ -378,24 +319,17 @@ function () {
           this._query._table = String(table);
           this._query._query += ' FROM ' + escapeIdentifiers(this._query._table);
           break;
-
         default:
           throwErrorWrongArgs();
       }
-
       return this._query;
     }
   }]);
-
   return Select;
 }();
-
-var Where =
-/*#__PURE__*/
-function () {
+var Where = /*#__PURE__*/function () {
   function Where(query) {
     _classCallCheck(this, Where);
-
     /**
      *  @argument       query
      *  @type           Query instance
@@ -403,7 +337,6 @@ function () {
     this._query = query;
     this._query._query += ' WHERE ';
   }
-
   _createClass(Where, [{
     key: "attr",
     value: function attr(col) {
@@ -416,31 +349,23 @@ function () {
         case _lodash["default"].isString(col):
           this._query._query += escapeIdentifiers(col);
           break;
-
         default:
           throwErrorWrongArgs();
       }
-
       return new Statment(this._query);
     }
   }]);
-
   return Where;
 }();
-
-var Statment =
-/*#__PURE__*/
-function () {
+var Statment = /*#__PURE__*/function () {
   function Statment(query) {
     _classCallCheck(this, Statment);
-
     /**
      *  @argument       query
      *  @type           Query instance
      */
     this._query = query;
   }
-
   _createClass(Statment, [{
     key: "eq",
     value: function eq(val) {
@@ -450,21 +375,17 @@ function () {
        *  @returns        Query instance
        */
       var value = '?';
-
       switch (true) {
         case _lodash["default"].isNumber(val):
         case _lodash["default"].isBoolean(val):
           value = val;
           break;
-
         case _lodash["default"].isString(val):
           value = _mysql["default"].escape(String(val));
           break;
-
         default:
           throwErrorWrongArgs();
       }
-
       this._query._query += " = ".concat(value);
       return this._query;
     }
@@ -493,17 +414,14 @@ function () {
        *  @returns        Query instance
        */
       var value = '?';
-
       switch (true) {
         case _lodash["default"].isString(val) && !Number.isNaN(val):
         case _lodash["default"].isNumber(val):
           value = _mysql["default"].escape(val);
           break;
-
         default:
           throwErrorWrongArgs();
       }
-
       this._query._query += " >".concat(equal ? '=' : '', " ").concat(value);
       return this._query;
     }
@@ -532,17 +450,14 @@ function () {
        *  @returns        Query instance
        */
       var value = '?';
-
       switch (true) {
         case _lodash["default"].isString(val) && !Number.isNaN(val):
         case _lodash["default"].isNumber(val):
           value = _mysql["default"].escape(val);
           break;
-
         default:
           throwErrorWrongArgs();
       }
-
       this._query._query += " <".concat(equal ? '=' : '', " ").concat(value);
       return this._query;
     }
@@ -565,42 +480,32 @@ function () {
        *  @returns        Query instance
        */
       var value = '?';
-
       switch (true) {
         case _lodash["default"].isNumber(val):
         case _lodash["default"].isBoolean(val):
         case _lodash["default"].isString(val):
           value = _mysql["default"].escape(String(val));
           break;
-
         default:
           throwErrorWrongArgs();
       }
-
       this._query._query += " LIKE ".concat(value);
       return this._query;
     }
   }]);
-
   return Statment;
 }(); //////////////////////////////////////////////////////
 // INSERT
 //////////////////////////////////////////////////////
-
-
-var Insert =
-/*#__PURE__*/
-function () {
+var Insert = /*#__PURE__*/function () {
   function Insert(query) {
     _classCallCheck(this, Insert);
-
     /**
      *  @argument       query
      *  @type           Query instance
      */
     this._query = query;
   }
-
   _createClass(Insert, [{
     key: "cols",
     value: function cols(columns) {
@@ -610,56 +515,43 @@ function () {
        *  @returns        Insert instance
        */
       var cols = [];
-
       switch (true) {
         case _lodash["default"].isString(columns):
           cols = columns.split(/,\s?/g);
-
         case _lodash["default"].isArray(columns):
           this._query._col += "(".concat(cols.join(", "), ") ");
           break;
-
         default:
           throwErrorWrongArgs();
       }
-
       return this;
     }
   }, {
     key: "values",
     value: function values() {
       var _this = this;
-
       /**
        *  @argument       columnValues
        *  @type           string
        *  @returns        Query instance
        */
       this._query._query += "VALUES ";
-
       for (var _len = arguments.length, columnValues = new Array(_len), _key = 0; _key < _len; _key++) {
         columnValues[_key] = arguments[_key];
       }
-
       columnValues.forEach(function (value, index, array) {
         _this._query._query += "(".concat(value.join(', '), ")").concat(index + 1 != array.length ? ', ' : '');
       });
       return this._query;
     }
   }]);
-
   return Insert;
 }(); //////////////////////////////////////////////////////
 // UPDATE
 //////////////////////////////////////////////////////
-
-
-var Update =
-/*#__PURE__*/
-function () {
+var Update = /*#__PURE__*/function () {
   function Update(query) {
     _classCallCheck(this, Update);
-
     /**
      *  @argument       query
      *  @type           Query instance
@@ -667,12 +559,10 @@ function () {
     this._query = query;
     this._query._query += 'SET ';
   }
-
   _createClass(Update, [{
     key: "set",
     value: function set(col) {
       var val = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '?';
-
       /**
        *  @argument       col
        *  @type           Array<{ column: string, value: any }> | string
@@ -685,7 +575,6 @@ function () {
        *  @returns        Query instance
        */
       var columns = [];
-
       switch (true) {
         case _lodash["default"].isString(col):
           columns = [{
@@ -693,41 +582,31 @@ function () {
             value: _lodash["default"].isString(val) ? _mysql["default"].escape(val) : val
           }];
           break;
-
         case _lodash["default"].isObject(col):
           for (var _column in col) {
             if (!col[_column]) continue;
           }
-
           columns.push({
             column: column,
             value: _lodash["default"].isString(col[column]) ? _mysql["default"].escape(col[column]) : col[column]
           });
           break;
-
         default:
           throwErrorWrongArgs();
       }
-
       this._query._query += columns.reduce(function (acc, item) {
         return "".concat(acc ? acc + ', ' : '').concat(escapeIdentifiers(item.column), " = ").concat(item.value);
       }, null);
       return this._query;
     }
   }]);
-
   return Update;
 }(); //////////////////////////////////////////////////////
 // DELETE
 //////////////////////////////////////////////////////
-
-
-var Delete =
-/*#__PURE__*/
-function () {
+var Delete = /*#__PURE__*/function () {
   function Delete(query) {
     _classCallCheck(this, Delete);
-
     /**
      *  @argument       query
      *  @type           Query isntance
@@ -735,7 +614,6 @@ function () {
     this._query = query;
     this._query._query = 'DELETE ';
   }
-
   _createClass(Delete, [{
     key: "from",
     value: function from(table) {
@@ -751,14 +629,11 @@ function () {
           this._query._table = String(table);
           this._query._query += escapeIdentifiers(this._query._table) + ' ';
           break;
-
         default:
           throwErrorWrongArgs();
       }
-
       return this._query;
     }
   }]);
-
   return Delete;
 }(); //////////////////////////////////////////////////////
