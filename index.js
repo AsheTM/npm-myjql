@@ -448,7 +448,7 @@ function () {
           break;
 
         case _lodash["default"].isString(val):
-          value = "'".concat(val, "'");
+          value = _mysql["default"].escape(String(val));
           break;
 
         default:
@@ -560,7 +560,7 @@ function () {
         case _lodash["default"].isNumber(val):
         case _lodash["default"].isBoolean(val):
         case _lodash["default"].isString(val):
-          value = "'".concat(val, "'");
+          value = _mysql["default"].escape(String(val));
           break;
 
         default:
@@ -680,7 +680,7 @@ function () {
         case _lodash["default"].isString(col):
           columns = [{
             column: col,
-            value: _lodash["default"].isString(val) ? "'".concat(val, "'") : val
+            value: _lodash["default"].isString(val) ? _mysql["default"].escape(val) : val
           }];
           break;
 
@@ -691,7 +691,7 @@ function () {
 
           columns.push({
             column: column,
-            value: _lodash["default"].isString(col[column]) ? "'".concat(col[column], "'") : col[column]
+            value: _lodash["default"].isString(col[column]) ? _mysql["default"].escape(col[column]) : col[column]
           });
           break;
 

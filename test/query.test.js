@@ -97,3 +97,13 @@ test('exec does not write to the console', async (t) => {
     await Query.select('*').from('t').exec();
     assert.equal(log.mock.callCount(), 0);
 });
+
+test('eq, like and set escape string values', () => {
+    const evil = "x' OR '1'='1";
+    assert.equal(String(Query.select('*').from('t').where().attr('a').eq(evil)),
+        "SELECT * FROM t WHERE a = 'x\\' OR \\'1\\'=\\'1'");
+    assert.equal(String(Query.select('*').from('t').where().attr('a').like(evil)),
+        "SELECT * FROM t WHERE a LIKE 'x\\' OR \\'1\\'=\\'1'");
+    assert.equal(String(Query.update('t').set('a', evil)),
+        "UPDATE t SET a = 'x\\' OR \\'1\\'=\\'1'");
+});
