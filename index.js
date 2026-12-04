@@ -162,7 +162,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
        *  @returns        Query instance
        */
       var column = '',
-        sortOrder = _lodash["default"].isObject(order) ? order.sort : ORDER.ASC;
+        sortOrder = (_lodash["default"].isObject(order) ? order.sort : order) || ORDER.ASC;
       switch (true) {
         case _lodash["default"].isArray(col):
           col = col.join(', ');
