@@ -123,3 +123,7 @@ test('table and column names are escaped, * and expressions are kept', () => {
 test('select with an array of columns keeps every column', () => {
     assert.equal(String(Query.select(['a', 'b']).from('t')), 'SELECT `a`, `b` FROM `t`');
 });
+
+test('sort with an array of columns', () => {
+    assert.equal(String(Query.select('*').from('t').sortAsc(['a', 'b'])), 'SELECT * FROM `t` ORDER BY `a`, `b` ASC');
+});

@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Fixed
 
 - `select(['a', 'b'])` keeps every column instead of dropping the first one (#24).
+- `sort(['a', 'b'])` no longer adds a leading comma (#25).
 
 ## [1.0.6] - 2026-12-02
 

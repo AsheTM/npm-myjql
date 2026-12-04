@@ -212,7 +212,7 @@ export class Query {
             sortOrder   = _.isObject(order) ? order.sort : ORDER.ASC;
         switch(true) {
             case _.isArray(col):
-                col = col.reduce((acc, c) => acc + ', ' + c, '');
+                col = col.join(', ');
             case _.isString(col):
                 column += col;
                 break;
