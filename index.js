@@ -162,12 +162,11 @@ var Query = exports.Query = /*#__PURE__*/function () {
        *  @returns        Query instance
        */
       var column = '',
-        sortOrder = _lodash["default"].isObject(order) ? order.sort : ORDER.ASC;
+        sortOrder = String((_lodash["default"].isObject(order) ? order.sort : order) || ORDER.ASC).toUpperCase();
+      if (!_lodash["default"].includes(_lodash["default"].values(ORDER), sortOrder)) throwErrorWrongArgs();
       switch (true) {
         case _lodash["default"].isArray(col):
-          col = col.reduce(function (acc, c) {
-            return acc + ', ' + c;
-          }, '');
+          col = col.join(', ');
         case _lodash["default"].isString(col):
           column += col;
           break;
@@ -236,7 +235,6 @@ var Query = exports.Query = /*#__PURE__*/function () {
       var cols = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : '*';
       var columns = [],
         query = 'SELECT';
-      this._operation = 'SELECT';
       switch (true) {
         case _lodash["default"].isArray(cols):
         case _lodash["default"].isString(cols):
@@ -245,10 +243,10 @@ var Query = exports.Query = /*#__PURE__*/function () {
         default:
           throwErrorWrongArgs();
       }
-      query += ' ' + columns.reduce(function (acc, val) {
-        return (acc ? ', ' : '') + escapeIdentifiers(val);
-      }, null);
-      return new Select(new Query(query, columns));
+      query += ' ' + columns.map(escapeIdentifiers).join(', ');
+      var select = new Query(query, columns);
+      select._operation = 'SELECT';
+      return new Select(select);
     }
   }, {
     key: "insert",
@@ -267,7 +265,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
     key: "update",
     value: function update(table) {
       var query = new Query('UPDATE ');
-      this._operation = 'UPDATE';
+      query._operation = 'UPDATE';
       switch (true) {
         case _lodash["default"].isString(table):
           query._table = table;
@@ -282,7 +280,6 @@ var Query = exports.Query = /*#__PURE__*/function () {
     key: "delete",
     value: function _delete(table) {
       var deleteFrom = new Delete(this._query);
-      this._operation = 'DELETE';
       switch (true) {
         case _lodash["default"].isString(table):
           return deleteFrom.from(table);
@@ -376,6 +373,8 @@ var Statment = /*#__PURE__*/function () {
        */
       var value = '?';
       switch (true) {
+        case _lodash["default"].isUndefined(val):
+          break;
         case _lodash["default"].isNumber(val):
         case _lodash["default"].isBoolean(val):
           value = val;
@@ -613,6 +612,7 @@ var Delete = /*#__PURE__*/function () {
      */
     this._query = query;
     this._query._query = 'DELETE ';
+    this._query._operation = 'DELETE';
   }
   _createClass(Delete, [{
     key: "from",

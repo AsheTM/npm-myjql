@@ -99,7 +99,6 @@ export class Query {
         let 
             columns = [], 
             query = 'SELECT';
-        this._operation = 'SELECT';
         switch(true) {
             case _.isArray(cols):
             case _.isString(cols):
@@ -108,8 +107,10 @@ export class Query {
             default: 
                 throwErrorWrongArgs();
         }
-        query += ' ' + columns.reduce((acc, val) => (acc ? ', ': '') + escapeIdentifiers(val), null);
-        return new Select(new Query(query, columns));
+        query += ' ' + columns.map(escapeIdentifiers).join(', ');
+        const select = new Query(query, columns);
+        select._operation = 'SELECT';
+        return new Select(select);
     }
 
     static insert(table) {
@@ -126,7 +127,7 @@ export class Query {
 
     static update(table) {
         let query = new Query('UPDATE ');
-        this._operation = 'UPDATE';
+        query._operation = 'UPDATE';
         switch(true) {
             case _.isString(table): 
                 query._table = table;
@@ -140,7 +141,6 @@ export class Query {
 
     static delete(table) {
         let deleteFrom = new Delete(this._query);
-        this._operation = 'DELETE';
         switch(true) {
             case _.isString(table):
                 return deleteFrom.from(table);
@@ -209,10 +209,12 @@ export class Query {
          */
         let 
             column      = '', 
-            sortOrder   = _.isObject(order) ? order.sort : ORDER.ASC;
+            sortOrder   = String((_.isObject(order) ? order.sort : order) || ORDER.ASC).toUpperCase();
+        if(!_.includes(_.values(ORDER), sortOrder))
+            throwErrorWrongArgs();
         switch(true) {
             case _.isArray(col):
-                col = col.reduce((acc, c) => acc + ', ' + c, '');
+                col = col.join(', ');
             case _.isString(col):
                 column += col;
                 break;
@@ -350,6 +352,8 @@ class Statment {
          */
         let value = '?';
         switch(true) {
+            case _.isUndefined(val):
+                break;
             case _.isNumber(val): 
             case _.isBoolean(val): 
                 value = val;
@@ -576,6 +580,7 @@ class Delete {
          */
         this._query = query;
         this._query._query = 'DELETE ';
+        this._query._operation = 'DELETE';
     }
 
     from(table) {

@@ -119,3 +119,30 @@ test('table and column names are escaped, * and expressions are kept', () => {
     assert.equal(String(Query.select('t.a, COUNT(*) AS n').from('db.t')),
         'SELECT `t`.`a`, COUNT(*) AS n FROM `db`.`t`');
 });
+
+test('select with an array of columns keeps every column', () => {
+    assert.equal(String(Query.select(['a', 'b']).from('t')), 'SELECT `a`, `b` FROM `t`');
+});
+
+test('sort with an array of columns', () => {
+    assert.equal(String(Query.select('*').from('t').sortAsc(['a', 'b'])), 'SELECT * FROM `t` ORDER BY `a`, `b` ASC');
+});
+
+test('sort descending', () => {
+    assert.equal(String(Query.select('*').from('t').sortDesc('a')), 'SELECT * FROM `t` ORDER BY `a` DESC');
+    assert.equal(String(Query.select('*').from('t').sort('a', 'DESC')), 'SELECT * FROM `t` ORDER BY `a` DESC');
+});
+
+test('sort rejects an order other than ASC or DESC', () => {
+    assert.throws(() => Query.select('*').from('t').sort('a', 'DESC; DROP TABLE t'));
+});
+
+test('eq with no argument outputs a placeholder', () => {
+    assert.equal(String(Query.select('*').from('t').where().attr('a').eq()), 'SELECT * FROM `t` WHERE `a` = ?');
+});
+
+test('the operation is set on the query, not on the Query class', () => {
+    assert.equal(Query.select('*').from('t')._operation, 'SELECT');
+    assert.equal(Query.update('t')._query._operation, 'UPDATE');
+    assert.equal(Query._operation, undefined);
+});
