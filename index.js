@@ -165,9 +165,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
         sortOrder = _lodash["default"].isObject(order) ? order.sort : ORDER.ASC;
       switch (true) {
         case _lodash["default"].isArray(col):
-          col = col.reduce(function (acc, c) {
-            return acc + ', ' + c;
-          }, '');
+          col = col.join(', ');
         case _lodash["default"].isString(col):
           column += col;
           break;
