@@ -209,7 +209,9 @@ export class Query {
          */
         let 
             column      = '', 
-            sortOrder   = (_.isObject(order) ? order.sort : order) || ORDER.ASC;
+            sortOrder   = String((_.isObject(order) ? order.sort : order) || ORDER.ASC).toUpperCase();
+        if(!_.includes(_.values(ORDER), sortOrder))
+            throwErrorWrongArgs();
         switch(true) {
             case _.isArray(col):
                 col = col.join(', ');

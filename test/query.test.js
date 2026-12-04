@@ -132,3 +132,7 @@ test('sort descending', () => {
     assert.equal(String(Query.select('*').from('t').sortDesc('a')), 'SELECT * FROM `t` ORDER BY `a` DESC');
     assert.equal(String(Query.select('*').from('t').sort('a', 'DESC')), 'SELECT * FROM `t` ORDER BY `a` DESC');
 });
+
+test('sort rejects an order other than ASC or DESC', () => {
+    assert.throws(() => Query.select('*').from('t').sort('a', 'DESC; DROP TABLE t'));
+});
