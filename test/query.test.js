@@ -119,3 +119,7 @@ test('table and column names are escaped, * and expressions are kept', () => {
     assert.equal(String(Query.select('t.a, COUNT(*) AS n').from('db.t')),
         'SELECT `t`.`a`, COUNT(*) AS n FROM `db`.`t`');
 });
+
+test('select with an array of columns keeps every column', () => {
+    assert.equal(String(Query.select(['a', 'b']).from('t')), 'SELECT `a`, `b` FROM `t`');
+});

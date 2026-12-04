@@ -245,9 +245,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
         default:
           throwErrorWrongArgs();
       }
-      query += ' ' + columns.reduce(function (acc, val) {
-        return (acc ? ', ' : '') + escapeIdentifiers(val);
-      }, null);
+      query += ' ' + columns.map(escapeIdentifiers).join(', ');
       return new Select(new Query(query, columns));
     }
   }, {
