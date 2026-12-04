@@ -235,7 +235,6 @@ var Query = exports.Query = /*#__PURE__*/function () {
       var cols = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : '*';
       var columns = [],
         query = 'SELECT';
-      this._operation = 'SELECT';
       switch (true) {
         case _lodash["default"].isArray(cols):
         case _lodash["default"].isString(cols):
@@ -245,7 +244,9 @@ var Query = exports.Query = /*#__PURE__*/function () {
           throwErrorWrongArgs();
       }
       query += ' ' + columns.map(escapeIdentifiers).join(', ');
-      return new Select(new Query(query, columns));
+      var select = new Query(query, columns);
+      select._operation = 'SELECT';
+      return new Select(select);
     }
   }, {
     key: "insert",
@@ -264,7 +265,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
     key: "update",
     value: function update(table) {
       var query = new Query('UPDATE ');
-      this._operation = 'UPDATE';
+      query._operation = 'UPDATE';
       switch (true) {
         case _lodash["default"].isString(table):
           query._table = table;
@@ -279,7 +280,6 @@ var Query = exports.Query = /*#__PURE__*/function () {
     key: "delete",
     value: function _delete(table) {
       var deleteFrom = new Delete(this._query);
-      this._operation = 'DELETE';
       switch (true) {
         case _lodash["default"].isString(table):
           return deleteFrom.from(table);
@@ -612,6 +612,7 @@ var Delete = /*#__PURE__*/function () {
      */
     this._query = query;
     this._query._query = 'DELETE ';
+    this._query._operation = 'DELETE';
   }
   _createClass(Delete, [{
     key: "from",

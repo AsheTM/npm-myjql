@@ -10,6 +10,7 @@ All notable changes to this project are documented in this file. The format foll
 - `sort(['a', 'b'])` no longer adds a leading comma (#25).
 - `sortDesc()` and `sort(col, 'DESC')` sort in descending order instead of ascending; any order other than `ASC` or `DESC` throws (#26).
 - `eq()` with no argument outputs a `?` placeholder, filled by `exec(args)`, instead of throwing (#27).
+- `select()`, `update()` and `delete()` set the operation on the new query instead of on the `Query` class (#28).
 
 ## [1.0.6] - 2026-12-02
 
