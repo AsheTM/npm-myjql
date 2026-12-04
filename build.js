@@ -108,7 +108,7 @@ export class Query {
             default: 
                 throwErrorWrongArgs();
         }
-        query += ' ' + columns.reduce((acc, val) => (acc ? ', ': '') + escapeIdentifiers(val), null);
+        query += ' ' + columns.map(escapeIdentifiers).join(', ');
         return new Select(new Query(query, columns));
     }
 
