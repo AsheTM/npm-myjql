@@ -373,6 +373,8 @@ var Statment = /*#__PURE__*/function () {
        */
       var value = '?';
       switch (true) {
+        case _lodash["default"].isUndefined(val):
+          break;
         case _lodash["default"].isNumber(val):
         case _lodash["default"].isBoolean(val):
           value = val;

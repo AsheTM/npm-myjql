@@ -136,3 +136,7 @@ test('sort descending', () => {
 test('sort rejects an order other than ASC or DESC', () => {
     assert.throws(() => Query.select('*').from('t').sort('a', 'DESC; DROP TABLE t'));
 });
+
+test('eq with no argument outputs a placeholder', () => {
+    assert.equal(String(Query.select('*').from('t').where().attr('a').eq()), 'SELECT * FROM `t` WHERE `a` = ?');
+});
