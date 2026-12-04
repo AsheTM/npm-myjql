@@ -352,6 +352,8 @@ class Statment {
          */
         let value = '?';
         switch(true) {
+            case _.isUndefined(val):
+                break;
             case _.isNumber(val): 
             case _.isBoolean(val): 
                 value = val;
