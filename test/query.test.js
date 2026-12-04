@@ -127,3 +127,8 @@ test('select with an array of columns keeps every column', () => {
 test('sort with an array of columns', () => {
     assert.equal(String(Query.select('*').from('t').sortAsc(['a', 'b'])), 'SELECT * FROM `t` ORDER BY `a`, `b` ASC');
 });
+
+test('sort descending', () => {
+    assert.equal(String(Query.select('*').from('t').sortDesc('a')), 'SELECT * FROM `t` ORDER BY `a` DESC');
+    assert.equal(String(Query.select('*').from('t').sort('a', 'DESC')), 'SELECT * FROM `t` ORDER BY `a` DESC');
+});

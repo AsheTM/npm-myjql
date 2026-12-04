@@ -209,7 +209,7 @@ export class Query {
          */
         let 
             column      = '', 
-            sortOrder   = _.isObject(order) ? order.sort : ORDER.ASC;
+            sortOrder   = (_.isObject(order) ? order.sort : order) || ORDER.ASC;
         switch(true) {
             case _.isArray(col):
                 col = col.join(', ');
