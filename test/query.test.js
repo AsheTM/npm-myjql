@@ -140,3 +140,9 @@ test('sort rejects an order other than ASC or DESC', () => {
 test('eq with no argument outputs a placeholder', () => {
     assert.equal(String(Query.select('*').from('t').where().attr('a').eq()), 'SELECT * FROM `t` WHERE `a` = ?');
 });
+
+test('the operation is set on the query, not on the Query class', () => {
+    assert.equal(Query.select('*').from('t')._operation, 'SELECT');
+    assert.equal(Query.update('t')._query._operation, 'UPDATE');
+    assert.equal(Query._operation, undefined);
+});

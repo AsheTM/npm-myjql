@@ -99,7 +99,6 @@ export class Query {
         let 
             columns = [], 
             query = 'SELECT';
-        this._operation = 'SELECT';
         switch(true) {
             case _.isArray(cols):
             case _.isString(cols):
@@ -109,7 +108,9 @@ export class Query {
                 throwErrorWrongArgs();
         }
         query += ' ' + columns.map(escapeIdentifiers).join(', ');
-        return new Select(new Query(query, columns));
+        const select = new Query(query, columns);
+        select._operation = 'SELECT';
+        return new Select(select);
     }
 
     static insert(table) {
@@ -126,7 +127,7 @@ export class Query {
 
     static update(table) {
         let query = new Query('UPDATE ');
-        this._operation = 'UPDATE';
+        query._operation = 'UPDATE';
         switch(true) {
             case _.isString(table): 
                 query._table = table;
@@ -140,7 +141,6 @@ export class Query {
 
     static delete(table) {
         let deleteFrom = new Delete(this._query);
-        this._operation = 'DELETE';
         switch(true) {
             case _.isString(table):
                 return deleteFrom.from(table);
@@ -580,6 +580,7 @@ class Delete {
          */
         this._query = query;
         this._query._query = 'DELETE ';
+        this._query._operation = 'DELETE';
     }
 
     from(table) {
