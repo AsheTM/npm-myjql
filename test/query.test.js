@@ -173,3 +173,12 @@ test('update set with an object or a placeholder', () => {
         "UPDATE `t` SET `a` = 'x', `b` = 0, `c` = false");
     assert.equal(String(Query.update('t').set('a')), 'UPDATE `t` SET `a` = ?');
 });
+
+test('like, gt, gte, lt and lte with no argument output a placeholder', () => {
+    const where = () => Query.select('*').from('t').where().attr('a');
+    assert.equal(String(where().like()), 'SELECT * FROM `t` WHERE `a` LIKE ?');
+    assert.equal(String(where().gt()), 'SELECT * FROM `t` WHERE `a` > ?');
+    assert.equal(String(where().gte()), 'SELECT * FROM `t` WHERE `a` >= ?');
+    assert.equal(String(where().lt()), 'SELECT * FROM `t` WHERE `a` < ?');
+    assert.equal(String(where().lte()), 'SELECT * FROM `t` WHERE `a` <= ?');
+});

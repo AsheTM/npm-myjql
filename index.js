@@ -415,6 +415,8 @@ var Statment = /*#__PURE__*/function () {
        */
       var value = '?';
       switch (true) {
+        case _lodash["default"].isUndefined(val):
+          break;
         case _lodash["default"].isString(val) && !Number.isNaN(val):
         case _lodash["default"].isNumber(val):
           value = _mysql["default"].escape(val);
@@ -451,6 +453,8 @@ var Statment = /*#__PURE__*/function () {
        */
       var value = '?';
       switch (true) {
+        case _lodash["default"].isUndefined(val):
+          break;
         case _lodash["default"].isString(val) && !Number.isNaN(val):
         case _lodash["default"].isNumber(val):
           value = _mysql["default"].escape(val);
@@ -481,6 +485,8 @@ var Statment = /*#__PURE__*/function () {
        */
       var value = '?';
       switch (true) {
+        case _lodash["default"].isUndefined(val):
+          break;
         case _lodash["default"].isNumber(val):
         case _lodash["default"].isBoolean(val):
         case _lodash["default"].isString(val):
