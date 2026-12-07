@@ -517,13 +517,18 @@ var Insert = /*#__PURE__*/function () {
       var cols = [];
       switch (true) {
         case _lodash["default"].isString(columns):
-          cols = columns.split(/,\s?/g);
+          cols = columns.split(',');
+          break;
         case _lodash["default"].isArray(columns):
-          this._query._col += "(".concat(cols.join(", "), ") ");
+          cols = columns;
           break;
         default:
           throwErrorWrongArgs();
       }
+      this._query._col = cols.map(function (col) {
+        return col.trim();
+      });
+      this._query._query += "(".concat(escapeIdentifiers(this._query._col.join(',')), ") ");
       return this;
     }
   }, {

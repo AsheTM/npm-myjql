@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Fixed
 
 - `insert(table)` no longer throws for a table name (#32).
+- `cols()` adds the columns to the `INSERT` query, from a string or an array (#33).
 
 ## [1.0.7] - 2026-12-04
 
