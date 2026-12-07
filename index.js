@@ -256,6 +256,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
       switch (true) {
         case _lodash["default"].isString(table):
           query._query += escapeIdentifiers(query._table = table) + " ";
+          break;
         default:
           throwErrorWrongArgs();
       }

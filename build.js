@@ -119,6 +119,7 @@ export class Query {
         switch(true) {
             case _.isString(table): 
                 query._query += escapeIdentifiers(query._table = table) + " ";
+                break;
             default: 
                 throwErrorWrongArgs();
         }
