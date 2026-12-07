@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file. The format foll
 - `insert(table)` no longer throws for a table name (#32).
 - `cols()` adds the columns to the `INSERT` query, from a string or an array (#33).
 - `delete()` no longer throws, and outputs `DELETE FROM` instead of `DELETE` (#35).
+- `set({ a: 1, b: 0 })` no longer throws and keeps `0`, `false` and `''` values. `set('a')` outputs a `?` placeholder instead of `'?'` (#36).
 
 ## [1.0.7] - 2026-12-04
 
