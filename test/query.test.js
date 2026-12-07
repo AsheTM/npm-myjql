@@ -150,3 +150,8 @@ test('the operation is set on the query, not on the Query class', () => {
 test('insert with a table name', () => {
     assert.equal(String(Query.insert('t')._query), 'INSERT INTO `t` ');
 });
+
+test('insert cols from a string or an array', () => {
+    assert.equal(String(Query.insert('t').cols('a, b')._query._query), 'INSERT INTO `t` (`a`, `b`) ');
+    assert.equal(String(Query.insert('t').cols(['a', 'b'])._query._query), 'INSERT INTO `t` (`a`, `b`) ');
+});

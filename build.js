@@ -490,13 +490,16 @@ class Insert {
         let cols = [];
         switch(true) {
             case _.isString(columns): 
-                cols = columns.split(/,\s?/g);
+                cols = columns.split(',');
+                break;
             case _.isArray(columns): 
-                this._query._col += `(${ cols.join(", ") }) `;
+                cols = columns;
                 break;
             default: 
                 throwErrorWrongArgs();
         }
+        this._query._col = cols.map(col => col.trim());
+        this._query._query += `(${ escapeIdentifiers(this._query._col.join(',')) }) `;
         return this;
     }
 
