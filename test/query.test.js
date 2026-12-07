@@ -162,3 +162,8 @@ test('insert values are escaped, one array per row', () => {
     assert.equal(String(Query.insert('t').cols('a, b').values()), 'INSERT INTO `t` (`a`, `b`) VALUES (?, ?)');
     assert.throws(() => Query.insert('t').cols('a').values("'raw'"));
 });
+
+test('delete with a table name or from()', () => {
+    assert.equal(String(Query.delete('t').where().attr('id').eq(1)), 'DELETE FROM `t` WHERE `id` = 1');
+    assert.equal(String(Query.delete().from('t')), 'DELETE FROM `t`');
+});
