@@ -525,6 +525,11 @@ class Insert {
 
 // UPDATE
 //////////////////////////////////////////////////////
+// No value gives a `?` placeholder; any other value is escaped.
+function setValue(val) {
+    return _.isUndefined(val) ? '?' : connection.escape(val);
+}
+//////////////////////////////////////////////////////
 class Update {
 
     constructor(query) {
@@ -536,7 +541,7 @@ class Update {
         this._query._query += 'SET ';
     }
 
-    set(col, val = '?') {
+    set(col, val) {
         /**
          *  @argument       col
          *  @type           Array<{ column: string, value: any }> | string
@@ -554,18 +559,17 @@ class Update {
                 columns = [
                     {
                         column: col, 
-                        value:  _.isString(val) ? connection.escape(val) : val
+                        value:  setValue(val)
                     }
                 ]; 
                 break;
             case _.isObject(col): 
-                for(let column in col)
-                    if(!col[column]) 
-                        continue;
+                for(let column in col) {
                     columns.push({
                         column, 
-                        value:  _.isString(col[column]) ? connection.escape(col[column]) : col[column]
+                        value:  setValue(col[column])
                     });
+                }
                 break;
             default: 
                 throwErrorWrongArgs();

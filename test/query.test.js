@@ -167,3 +167,9 @@ test('delete with a table name or from()', () => {
     assert.equal(String(Query.delete('t').where().attr('id').eq(1)), 'DELETE FROM `t` WHERE `id` = 1');
     assert.equal(String(Query.delete().from('t')), 'DELETE FROM `t`');
 });
+
+test('update set with an object or a placeholder', () => {
+    assert.equal(String(Query.update('t').set({ a: 'x', b: 0, c: false })),
+        "UPDATE `t` SET `a` = 'x', `b` = 0, `c` = false");
+    assert.equal(String(Query.update('t').set('a')), 'UPDATE `t` SET `a` = ?');
+});

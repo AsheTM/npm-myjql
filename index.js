@@ -560,6 +560,11 @@ var Insert = /*#__PURE__*/function () {
 }(); //////////////////////////////////////////////////////
 // UPDATE
 //////////////////////////////////////////////////////
+// No value gives a `?` placeholder; any other value is escaped.
+function setValue(val) {
+  return _lodash["default"].isUndefined(val) ? '?' : _mysql["default"].escape(val);
+}
+//////////////////////////////////////////////////////
 var Update = /*#__PURE__*/function () {
   function Update(query) {
     _classCallCheck(this, Update);
@@ -572,8 +577,7 @@ var Update = /*#__PURE__*/function () {
   }
   _createClass(Update, [{
     key: "set",
-    value: function set(col) {
-      var val = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '?';
+    value: function set(col, val) {
       /**
        *  @argument       col
        *  @type           Array<{ column: string, value: any }> | string
@@ -590,17 +594,16 @@ var Update = /*#__PURE__*/function () {
         case _lodash["default"].isString(col):
           columns = [{
             column: col,
-            value: _lodash["default"].isString(val) ? _mysql["default"].escape(val) : val
+            value: setValue(val)
           }];
           break;
         case _lodash["default"].isObject(col):
-          for (var _column in col) {
-            if (!col[_column]) continue;
+          for (var column in col) {
+            columns.push({
+              column: column,
+              value: setValue(col[column])
+            });
           }
-          columns.push({
-            column: column,
-            value: _lodash["default"].isString(col[column]) ? _mysql["default"].escape(col[column]) : col[column]
-          });
           break;
         default:
           throwErrorWrongArgs();
