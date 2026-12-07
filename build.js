@@ -392,6 +392,8 @@ class Statment {
          */
         let value = '?';
         switch(true) {
+            case _.isUndefined(val):
+                break;
             case _.isString(val) && !Number.isNaN(val): 
             case _.isNumber(val): 
                 value = connection.escape(val);
@@ -426,6 +428,8 @@ class Statment {
          */
         let value = '?';
         switch(true) {
+            case _.isUndefined(val):
+                break;
             case _.isString(val) && !Number.isNaN(val): 
             case _.isNumber(val): 
                 value = connection.escape(val);
@@ -454,6 +458,8 @@ class Statment {
          */
         let value = '?';
         switch(true) {
+            case _.isUndefined(val):
+                break;
             case _.isNumber(val): 
             case _.isBoolean(val): 
             case _.isString(val): 
