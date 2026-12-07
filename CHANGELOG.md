@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Security
+
+- `values()` escapes every value with `mysql.escape`. It takes one array per row, `values(['a', 1], ['b', 2])`; with no argument it outputs one `?` per column. Rows given as raw SQL strings are no longer accepted (#34).
+
 ### Fixed
 
 - `insert(table)` no longer throws for a table name (#32).
