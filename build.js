@@ -141,7 +141,7 @@ export class Query {
     }
 
     static delete(table) {
-        let deleteFrom = new Delete(this._query);
+        let deleteFrom = new Delete(new Query(''));
         switch(true) {
             case _.isString(table):
                 return deleteFrom.from(table);
@@ -587,7 +587,7 @@ class Delete {
          *  @type           Query isntance
          */
         this._query = query;
-        this._query._query = 'DELETE ';
+        this._query._query = 'DELETE FROM ';
         this._query._operation = 'DELETE';
     }
 
@@ -602,7 +602,7 @@ class Delete {
             case _.isNumber(table): 
             case _.isString(table): 
                 this._query._table = String(table);
-                this._query._query += escapeIdentifiers(this._query._table) + ' ';
+                this._query._query += escapeIdentifiers(this._query._table);
                 break;
             default: 
                 throwErrorWrongArgs();

@@ -280,7 +280,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
   }, {
     key: "delete",
     value: function _delete(table) {
-      var deleteFrom = new Delete(this._query);
+      var deleteFrom = new Delete(new Query(''));
       switch (true) {
         case _lodash["default"].isString(table):
           return deleteFrom.from(table);
@@ -623,7 +623,7 @@ var Delete = /*#__PURE__*/function () {
      *  @type           Query isntance
      */
     this._query = query;
-    this._query._query = 'DELETE ';
+    this._query._query = 'DELETE FROM ';
     this._query._operation = 'DELETE';
   }
   _createClass(Delete, [{
@@ -639,7 +639,7 @@ var Delete = /*#__PURE__*/function () {
         case _lodash["default"].isNumber(table):
         case _lodash["default"].isString(table):
           this._query._table = String(table);
-          this._query._query += escapeIdentifiers(this._query._table) + ' ';
+          this._query._query += escapeIdentifiers(this._query._table);
           break;
         default:
           throwErrorWrongArgs();
