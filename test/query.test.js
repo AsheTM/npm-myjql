@@ -146,3 +146,39 @@ test('the operation is set on the query, not on the Query class', () => {
     assert.equal(Query.update('t')._query._operation, 'UPDATE');
     assert.equal(Query._operation, undefined);
 });
+
+test('insert with a table name', () => {
+    assert.equal(String(Query.insert('t')._query), 'INSERT INTO `t` ');
+});
+
+test('insert cols from a string or an array', () => {
+    assert.equal(String(Query.insert('t').cols('a, b')._query._query), 'INSERT INTO `t` (`a`, `b`) ');
+    assert.equal(String(Query.insert('t').cols(['a', 'b'])._query._query), 'INSERT INTO `t` (`a`, `b`) ');
+});
+
+test('insert values are escaped, one array per row', () => {
+    assert.equal(String(Query.insert('t').cols('a, b').values(["x' --", 1], ['y', true])),
+        "INSERT INTO `t` (`a`, `b`) VALUES ('x\\' --', 1), ('y', true)");
+    assert.equal(String(Query.insert('t').cols('a, b').values()), 'INSERT INTO `t` (`a`, `b`) VALUES (?, ?)');
+    assert.throws(() => Query.insert('t').cols('a').values("'raw'"));
+});
+
+test('delete with a table name or from()', () => {
+    assert.equal(String(Query.delete('t').where().attr('id').eq(1)), 'DELETE FROM `t` WHERE `id` = 1');
+    assert.equal(String(Query.delete().from('t')), 'DELETE FROM `t`');
+});
+
+test('update set with an object or a placeholder', () => {
+    assert.equal(String(Query.update('t').set({ a: 'x', b: 0, c: false })),
+        "UPDATE `t` SET `a` = 'x', `b` = 0, `c` = false");
+    assert.equal(String(Query.update('t').set('a')), 'UPDATE `t` SET `a` = ?');
+});
+
+test('like, gt, gte, lt and lte with no argument output a placeholder', () => {
+    const where = () => Query.select('*').from('t').where().attr('a');
+    assert.equal(String(where().like()), 'SELECT * FROM `t` WHERE `a` LIKE ?');
+    assert.equal(String(where().gt()), 'SELECT * FROM `t` WHERE `a` > ?');
+    assert.equal(String(where().gte()), 'SELECT * FROM `t` WHERE `a` >= ?');
+    assert.equal(String(where().lt()), 'SELECT * FROM `t` WHERE `a` < ?');
+    assert.equal(String(where().lte()), 'SELECT * FROM `t` WHERE `a` <= ?');
+});

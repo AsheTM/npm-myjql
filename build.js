@@ -119,6 +119,7 @@ export class Query {
         switch(true) {
             case _.isString(table): 
                 query._query += escapeIdentifiers(query._table = table) + " ";
+                break;
             default: 
                 throwErrorWrongArgs();
         }
@@ -140,7 +141,7 @@ export class Query {
     }
 
     static delete(table) {
-        let deleteFrom = new Delete(this._query);
+        let deleteFrom = new Delete(new Query(''));
         switch(true) {
             case _.isString(table):
                 return deleteFrom.from(table);
@@ -391,6 +392,8 @@ class Statment {
          */
         let value = '?';
         switch(true) {
+            case _.isUndefined(val):
+                break;
             case _.isString(val) && !Number.isNaN(val): 
             case _.isNumber(val): 
                 value = connection.escape(val);
@@ -425,6 +428,8 @@ class Statment {
          */
         let value = '?';
         switch(true) {
+            case _.isUndefined(val):
+                break;
             case _.isString(val) && !Number.isNaN(val): 
             case _.isNumber(val): 
                 value = connection.escape(val);
@@ -453,6 +458,8 @@ class Statment {
          */
         let value = '?';
         switch(true) {
+            case _.isUndefined(val):
+                break;
             case _.isNumber(val): 
             case _.isBoolean(val): 
             case _.isString(val): 
@@ -489,26 +496,33 @@ class Insert {
         let cols = [];
         switch(true) {
             case _.isString(columns): 
-                cols = columns.split(/,\s?/g);
+                cols = columns.split(',');
+                break;
             case _.isArray(columns): 
-                this._query._col += `(${ cols.join(", ") }) `;
+                cols = columns;
                 break;
             default: 
                 throwErrorWrongArgs();
         }
+        this._query._col = cols.map(col => col.trim());
+        this._query._query += `(${ escapeIdentifiers(this._query._col.join(',')) }) `;
         return this;
     }
 
     values(...columnValues) {
         /**
          *  @argument       columnValues
-         *  @type           string
+         *  @type           Array<any> (one array per row)
          *  @returns        Query instance
          */
-        this._query._query += "VALUES ";
-        columnValues.forEach((value, index, array) => {
-            this._query._query += `(${ value.join(', ') })${ index + 1 != array.length ? ', ' : ''}`;
-        });
+        const rows = columnValues.length
+            ? columnValues.map(row => {
+                if(!_.isArray(row))
+                    throwErrorWrongArgs();
+                return row.map(value => connection.escape(value));
+            })
+            : [this._query._col.map(() => '?')];
+        this._query._query += 'VALUES ' + rows.map(row => `(${ row.join(', ') })`).join(', ');
         return this._query;
     }
 
@@ -516,6 +530,11 @@ class Insert {
 //////////////////////////////////////////////////////
 
 // UPDATE
+//////////////////////////////////////////////////////
+// No value gives a `?` placeholder; any other value is escaped.
+function setValue(val) {
+    return _.isUndefined(val) ? '?' : connection.escape(val);
+}
 //////////////////////////////////////////////////////
 class Update {
 
@@ -528,7 +547,7 @@ class Update {
         this._query._query += 'SET ';
     }
 
-    set(col, val = '?') {
+    set(col, val) {
         /**
          *  @argument       col
          *  @type           Array<{ column: string, value: any }> | string
@@ -546,18 +565,17 @@ class Update {
                 columns = [
                     {
                         column: col, 
-                        value:  _.isString(val) ? connection.escape(val) : val
+                        value:  setValue(val)
                     }
                 ]; 
                 break;
             case _.isObject(col): 
-                for(let column in col)
-                    if(!col[column]) 
-                        continue;
+                for(let column in col) {
                     columns.push({
                         column, 
-                        value:  _.isString(col[column]) ? connection.escape(col[column]) : col[column]
+                        value:  setValue(col[column])
                     });
+                }
                 break;
             default: 
                 throwErrorWrongArgs();
@@ -579,7 +597,7 @@ class Delete {
          *  @type           Query isntance
          */
         this._query = query;
-        this._query._query = 'DELETE ';
+        this._query._query = 'DELETE FROM ';
         this._query._operation = 'DELETE';
     }
 
@@ -594,7 +612,7 @@ class Delete {
             case _.isNumber(table): 
             case _.isString(table): 
                 this._query._table = String(table);
-                this._query._query += escapeIdentifiers(this._query._table) + ' ';
+                this._query._query += escapeIdentifiers(this._query._table);
                 break;
             default: 
                 throwErrorWrongArgs();

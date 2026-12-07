@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+- `values()` escapes every value with `mysql.escape`. It takes one array per row, `values(['a', 1], ['b', 2])`; with no argument it outputs one `?` per column. Rows given as raw SQL strings are no longer accepted (#34).
+
+### Fixed
+
+- `insert(table)` no longer throws for a table name (#32).
+- `cols()` adds the columns to the `INSERT` query, from a string or an array (#33).
+- `delete()` no longer throws, and outputs `DELETE FROM` instead of `DELETE` (#35).
+- `set({ a: 1, b: 0 })` no longer throws and keeps `0`, `false` and `''` values. `set('a')` outputs a `?` placeholder instead of `'?'` (#36).
+- `like()`, `gt()`, `gte()`, `lt()` and `lte()` with no argument output a `?` placeholder instead of throwing (#37).
+
 ## [1.0.7] - 2026-12-04
 
 ### Fixed

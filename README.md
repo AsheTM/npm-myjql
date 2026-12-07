@@ -92,12 +92,13 @@ let insertIntoQuery = myjql.Query
     .insert('tableA')                   // Table as string (Only string is supported)
         .cols('colA, colB, colC')       // String of cols with `,` between each col
 //      .cols(['colA', 'colB', 'colC']) // Or an Array that contains different cols
-        .values([                       // Array of string
-            '\'Value1\', \'Something\', 25', 
-            '\'Value2\', \'Something\', 25', 
-            '\'Value3\', \'Something\', 25', 
-        ])
-        .exec();
+        .values(                        // One array per row,
+            ['Value1', 'Something', 25],    // each value is escaped
+            ['Value2', 'Something', 25],
+            ['Value3', 'Something', 25]
+        )
+//      .values()                       // No row: one '?' per col,
+        .exec();                        // filled by exec([...])
 ...
 ```
 
@@ -110,16 +111,15 @@ let insertIntoQuery = myjql.Query
 let updateQuery = myjql.Query
     .update('tableA')                           // Table as string (Only string is supported)
         .set('onlyOneColName', 'theNewValue')   // Set the col and its value
-                                                // If a string given in 1st arg, 
-                                                // then the second arg its value is '?'
-//      .set([                                  // If a lot values must be changed,
-//          { column: 'colA', value: 'NewValue' }
-//          { column: 'colB', value: 25 }
-//          { column: 'colC', value: true }
-//      ])                                      // you can give like this
+                                                // Without a 2nd arg, the value is '?'
+//      .set({                                  // If a lot values must be changed,
+//          colA: 'NewValue',                   // give an object of cols and values
+//          colB: 25,
+//          colC: true
+//      })
         .where()                                // You can also chain it with where
             .attr('colId')
-                .equal(25)
+                .eq(25)
         .exec();
 ...
 ```
@@ -134,7 +134,7 @@ let deleteFromQuery = myjql.Query
     .delete('tableName')                        // Table as string (Only string is supported)
     .where()
         .attr('idColumn')
-            .equal(20);
+            .eq(20)
     .exec();
 // Or
 deleteFromQuery = myjql.Query
@@ -142,7 +142,7 @@ deleteFromQuery = myjql.Query
         .from('tableName')
     .where()
         .attr('idColumn')
-            .equal(20);
+            .eq(20)
     .exec();
 ...
 ```
@@ -157,7 +157,7 @@ deleteFromQuery = myjql.Query
 let query = myjql.Query
     .select("*")
         .from("tableName");
-query.toString();   // 'SELECT * FROM tableName'
+query.toString();   // 'SELECT * FROM `tableName`'
 ...
 ```
 

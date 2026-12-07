@@ -256,6 +256,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
       switch (true) {
         case _lodash["default"].isString(table):
           query._query += escapeIdentifiers(query._table = table) + " ";
+          break;
         default:
           throwErrorWrongArgs();
       }
@@ -279,7 +280,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
   }, {
     key: "delete",
     value: function _delete(table) {
-      var deleteFrom = new Delete(this._query);
+      var deleteFrom = new Delete(new Query(''));
       switch (true) {
         case _lodash["default"].isString(table):
           return deleteFrom.from(table);
@@ -414,6 +415,8 @@ var Statment = /*#__PURE__*/function () {
        */
       var value = '?';
       switch (true) {
+        case _lodash["default"].isUndefined(val):
+          break;
         case _lodash["default"].isString(val) && !Number.isNaN(val):
         case _lodash["default"].isNumber(val):
           value = _mysql["default"].escape(val);
@@ -450,6 +453,8 @@ var Statment = /*#__PURE__*/function () {
        */
       var value = '?';
       switch (true) {
+        case _lodash["default"].isUndefined(val):
+          break;
         case _lodash["default"].isString(val) && !Number.isNaN(val):
         case _lodash["default"].isNumber(val):
           value = _mysql["default"].escape(val);
@@ -480,6 +485,8 @@ var Statment = /*#__PURE__*/function () {
        */
       var value = '?';
       switch (true) {
+        case _lodash["default"].isUndefined(val):
+          break;
         case _lodash["default"].isNumber(val):
         case _lodash["default"].isBoolean(val):
         case _lodash["default"].isString(val):
@@ -516,37 +523,53 @@ var Insert = /*#__PURE__*/function () {
       var cols = [];
       switch (true) {
         case _lodash["default"].isString(columns):
-          cols = columns.split(/,\s?/g);
+          cols = columns.split(',');
+          break;
         case _lodash["default"].isArray(columns):
-          this._query._col += "(".concat(cols.join(", "), ") ");
+          cols = columns;
           break;
         default:
           throwErrorWrongArgs();
       }
+      this._query._col = cols.map(function (col) {
+        return col.trim();
+      });
+      this._query._query += "(".concat(escapeIdentifiers(this._query._col.join(',')), ") ");
       return this;
     }
   }, {
     key: "values",
     value: function values() {
-      var _this = this;
-      /**
-       *  @argument       columnValues
-       *  @type           string
-       *  @returns        Query instance
-       */
-      this._query._query += "VALUES ";
       for (var _len = arguments.length, columnValues = new Array(_len), _key = 0; _key < _len; _key++) {
         columnValues[_key] = arguments[_key];
       }
-      columnValues.forEach(function (value, index, array) {
-        _this._query._query += "(".concat(value.join(', '), ")").concat(index + 1 != array.length ? ', ' : '');
-      });
+      /**
+       *  @argument       columnValues
+       *  @type           Array<any> (one array per row)
+       *  @returns        Query instance
+       */
+      var rows = columnValues.length ? columnValues.map(function (row) {
+        if (!_lodash["default"].isArray(row)) throwErrorWrongArgs();
+        return row.map(function (value) {
+          return _mysql["default"].escape(value);
+        });
+      }) : [this._query._col.map(function () {
+        return '?';
+      })];
+      this._query._query += 'VALUES ' + rows.map(function (row) {
+        return "(".concat(row.join(', '), ")");
+      }).join(', ');
       return this._query;
     }
   }]);
   return Insert;
 }(); //////////////////////////////////////////////////////
 // UPDATE
+//////////////////////////////////////////////////////
+// No value gives a `?` placeholder; any other value is escaped.
+function setValue(val) {
+  return _lodash["default"].isUndefined(val) ? '?' : _mysql["default"].escape(val);
+}
 //////////////////////////////////////////////////////
 var Update = /*#__PURE__*/function () {
   function Update(query) {
@@ -560,8 +583,7 @@ var Update = /*#__PURE__*/function () {
   }
   _createClass(Update, [{
     key: "set",
-    value: function set(col) {
-      var val = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '?';
+    value: function set(col, val) {
       /**
        *  @argument       col
        *  @type           Array<{ column: string, value: any }> | string
@@ -578,17 +600,16 @@ var Update = /*#__PURE__*/function () {
         case _lodash["default"].isString(col):
           columns = [{
             column: col,
-            value: _lodash["default"].isString(val) ? _mysql["default"].escape(val) : val
+            value: setValue(val)
           }];
           break;
         case _lodash["default"].isObject(col):
-          for (var _column in col) {
-            if (!col[_column]) continue;
+          for (var column in col) {
+            columns.push({
+              column: column,
+              value: setValue(col[column])
+            });
           }
-          columns.push({
-            column: column,
-            value: _lodash["default"].isString(col[column]) ? _mysql["default"].escape(col[column]) : col[column]
-          });
           break;
         default:
           throwErrorWrongArgs();
@@ -611,7 +632,7 @@ var Delete = /*#__PURE__*/function () {
      *  @type           Query isntance
      */
     this._query = query;
-    this._query._query = 'DELETE ';
+    this._query._query = 'DELETE FROM ';
     this._query._operation = 'DELETE';
   }
   _createClass(Delete, [{
@@ -627,7 +648,7 @@ var Delete = /*#__PURE__*/function () {
         case _lodash["default"].isNumber(table):
         case _lodash["default"].isString(table):
           this._query._table = String(table);
-          this._query._query += escapeIdentifiers(this._query._table) + ' ';
+          this._query._query += escapeIdentifiers(this._query._table);
           break;
         default:
           throwErrorWrongArgs();
