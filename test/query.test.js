@@ -155,3 +155,10 @@ test('insert cols from a string or an array', () => {
     assert.equal(String(Query.insert('t').cols('a, b')._query._query), 'INSERT INTO `t` (`a`, `b`) ');
     assert.equal(String(Query.insert('t').cols(['a', 'b'])._query._query), 'INSERT INTO `t` (`a`, `b`) ');
 });
+
+test('insert values are escaped, one array per row', () => {
+    assert.equal(String(Query.insert('t').cols('a, b').values(["x' --", 1], ['y', true])),
+        "INSERT INTO `t` (`a`, `b`) VALUES ('x\\' --', 1), ('y', true)");
+    assert.equal(String(Query.insert('t').cols('a, b').values()), 'INSERT INTO `t` (`a`, `b`) VALUES (?, ?)');
+    assert.throws(() => Query.insert('t').cols('a').values("'raw'"));
+});

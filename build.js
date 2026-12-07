@@ -506,13 +506,17 @@ class Insert {
     values(...columnValues) {
         /**
          *  @argument       columnValues
-         *  @type           string
+         *  @type           Array<any> (one array per row)
          *  @returns        Query instance
          */
-        this._query._query += "VALUES ";
-        columnValues.forEach((value, index, array) => {
-            this._query._query += `(${ value.join(', ') })${ index + 1 != array.length ? ', ' : ''}`;
-        });
+        const rows = columnValues.length
+            ? columnValues.map(row => {
+                if(!_.isArray(row))
+                    throwErrorWrongArgs();
+                return row.map(value => connection.escape(value));
+            })
+            : [this._query._col.map(() => '?')];
+        this._query._query += 'VALUES ' + rows.map(row => `(${ row.join(', ') })`).join(', ');
         return this._query;
     }
 

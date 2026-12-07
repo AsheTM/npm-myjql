@@ -534,19 +534,25 @@ var Insert = /*#__PURE__*/function () {
   }, {
     key: "values",
     value: function values() {
-      var _this = this;
-      /**
-       *  @argument       columnValues
-       *  @type           string
-       *  @returns        Query instance
-       */
-      this._query._query += "VALUES ";
       for (var _len = arguments.length, columnValues = new Array(_len), _key = 0; _key < _len; _key++) {
         columnValues[_key] = arguments[_key];
       }
-      columnValues.forEach(function (value, index, array) {
-        _this._query._query += "(".concat(value.join(', '), ")").concat(index + 1 != array.length ? ', ' : '');
-      });
+      /**
+       *  @argument       columnValues
+       *  @type           Array<any> (one array per row)
+       *  @returns        Query instance
+       */
+      var rows = columnValues.length ? columnValues.map(function (row) {
+        if (!_lodash["default"].isArray(row)) throwErrorWrongArgs();
+        return row.map(function (value) {
+          return _mysql["default"].escape(value);
+        });
+      }) : [this._query._col.map(function () {
+        return '?';
+      })];
+      this._query._query += 'VALUES ' + rows.map(function (row) {
+        return "(".concat(row.join(', '), ")");
+      }).join(', ');
       return this._query;
     }
   }]);
