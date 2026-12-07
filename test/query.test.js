@@ -146,3 +146,7 @@ test('the operation is set on the query, not on the Query class', () => {
     assert.equal(Query.update('t')._query._operation, 'UPDATE');
     assert.equal(Query._operation, undefined);
 });
+
+test('insert with a table name', () => {
+    assert.equal(String(Query.insert('t')._query), 'INSERT INTO `t` ');
+});
