@@ -173,6 +173,72 @@ let ownQuery = myjql.Query.of("...");
 
 
 
+API reference
+-----------------------------------
+
+### Connection
+
+| Method | Description |
+|---|---|
+| `connect(config)` | Connects with `mysql.createConnection(config)` and returns the connection. Also the default export. |
+
+### Starting a query
+
+| Method | Returns | Description |
+|---|---|---|
+| `Query.select(cols = '*')` | `Select` | `cols`: a comma-separated string or an array. |
+| `Query.insert(table)` | `Insert` | |
+| `Query.update(table)` | `Update` | |
+| `Query.delete(table?)` | `Query` or `Delete` | Without `table`, call `.from(table)`. |
+| `Query.of(sql)` | `Query` | Wraps your own SQL string. |
+
+### Builders
+
+| Method | On | Returns | Description |
+|---|---|---|---|
+| `.from(table)` | `Select`, `Delete` | `Query` | Sets the table. |
+| `.cols(columns)` | `Insert` | `Insert` | A comma-separated string or an array. |
+| `.values(...rows)` | `Insert` | `Query` | One array per row; each value is escaped. No rows: one `?` per column. |
+| `.set(col, val?)` / `.set({ col: val })` | `Update` | `Query` | Each value is escaped. No `val`: `?`. |
+
+### Query
+
+| Method | Returns | Description |
+|---|---|---|
+| `.where()` | `Where` | Starts the WHERE clause. |
+| `.and()` | `Where` | Adds `AND`. |
+| `.limit(size, page)` / `.limit({ size, page })` | `Query` | Pages start at 1. |
+| `.sort(col, order = 'ASC')` | `Query` | `order`: `'ASC'`, `'DESC'` or `{ sort }`. Anything else throws. |
+| `.sortAsc(col)` / `.sortDesc(col)` | `Query` | `col`: a string or an array. |
+| `.toString()` | `string` | The SQL. |
+| `.exec(values?)` | `Promise` | Runs the query. `values` fill the `?` placeholders in order. |
+
+### Conditions
+
+`.where().attr(col)` returns a comparison. Each comparison returns the `Query`. Without a value, it outputs a `?` placeholder.
+
+| Method | SQL |
+|---|---|
+| `.eq(val)` / `.equals(val)` | `= val` |
+| `.gt(val)` / `.gte(val)` | `> val` / `>= val` |
+| `.lt(val)` / `.lte(val)` | `< val` / `<= val` |
+| `.like(val)` | `LIKE val` |
+
+### Result of `exec()`
+
+| Field | Description |
+|---|---|
+| `data` | What MySQL returned: the rows for SELECT, a result object for INSERT, UPDATE and DELETE. |
+| `__length__` | The number of rows in `data` (SELECT only). |
+| `__count__` | The number of rows in the whole table, without the WHERE clause. |
+| `__page__` | The page from `limit()`, starting at 0. `0` without `limit()`. |
+| `__size__` | The page size from `limit()`, or `null`. |
+| `__sort__` | The sort order: `'ASC'` or `'DESC'`. |
+
+The promise rejects with the MySQL error.
+
+
+
 Security issues
 -----------------------------------
 
