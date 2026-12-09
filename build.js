@@ -6,6 +6,11 @@ var My = Object.seal({
     SQL: null
 });
 
+/**
+ *  Connects to MySQL. The options are those of `mysql.createConnection`.
+ *  @param {Object} connectionConfig The connection options.
+ *  @returns {Object} The `mysql` connection.
+ */
 export function connect(connectionConfig) {
     return My.SQL = connection.createConnection(connectionConfig)
 }
@@ -91,10 +96,20 @@ export class Query {
         this._where = null;         // Where instance
     }
 
+    /**
+     *  Wraps your own SQL string.
+     *  @param {string} query The SQL.
+     *  @returns {Query}
+     */
     static ['of'](query) {
         return new Query(query);
     }
 
+    /**
+     *  Starts a SELECT query.
+     *  @param {string|Array<string>} [cols='*'] A comma-separated list or an array of columns.
+     *  @returns {Select}
+     */
     static select(cols = '*') {
         let 
             columns = [], 
@@ -113,6 +128,11 @@ export class Query {
         return new Select(select);
     }
 
+    /**
+     *  Starts an INSERT query.
+     *  @param {string} table The table name.
+     *  @returns {Insert}
+     */
     static insert(table) {
         let query = new Query("INSERT INTO ");
         query._operation = "INSERT";
@@ -126,6 +146,11 @@ export class Query {
         return new Insert(query);
     }
 
+    /**
+     *  Starts an UPDATE query.
+     *  @param {string} table The table name.
+     *  @returns {Update}
+     */
     static update(table) {
         let query = new Query('UPDATE ');
         query._operation = 'UPDATE';
@@ -140,6 +165,11 @@ export class Query {
         return new Update(query);
     }
 
+    /**
+     *  Starts a DELETE query.
+     *  @param {string} [table] The table name. Without it, call `from()`.
+     *  @returns {Delete|Query} The DELETE builder without a table, else the query.
+     */
     static delete(table) {
         let deleteFrom = new Delete(new Query(''));
         switch(true) {
@@ -151,7 +181,8 @@ export class Query {
     }
 
     /**
-     *  @returns        Query instance | Where instance
+     *  Starts the WHERE clause. Called again, it returns the same query.
+     *  @returns {Where|Query} The WHERE builder the first time, else the query.
      */
     where() {
         if(!this._where)
@@ -160,7 +191,8 @@ export class Query {
     }
 
     /**
-     *  @returns        Query instance | Where instance
+     *  Adds AND to the WHERE clause.
+     *  @returns {Where|Query} The WHERE builder, or the query when there is no WHERE clause yet.
      */
     and() {
         if(this._where) {
@@ -171,15 +203,10 @@ export class Query {
     }
 
     /**
-     *  @argument       arg1
-     *  @type           number | { page: number, size: number }
-     *  @returns        Query instance
-     *  
-     *  ----------------
-     *  
-     *  @argument       arg2
-     *  @type           number
-     *  @returns        Query instance
+     *  Adds a LIMIT clause. Pages start at 1.
+     *  @param {number|{page: number, size: number}} [arg1] The page size, or an object with the page and the size.
+     *  @param {number} [arg2] The page, when `arg1` is the size.
+     *  @returns {Query}
      */
     limit(arg1 = { page: 1, size: null }, arg2) {
         this._size = +arg1.size || Number(arg1) || +this._size;
@@ -197,15 +224,10 @@ export class Query {
     }
 
     /**
-     *  @argument       col
-     *  @type           string | Array<string>
-     *  @returns        Query instance
-     *  
-     *  ----------------
-     *  
-     *  @argument       order
-     *  @type           ORDER enum values | { sort: ORDER enum values }
-     *  @returns        Query instance
+     *  Adds an ORDER BY clause.
+     *  @param {string|Array<string>} col The column, a comma-separated list or an array of columns.
+     *  @param {'ASC'|'DESC'|{sort: 'ASC'|'DESC'}} [order='ASC'] The order. Any other value throws.
+     *  @returns {Query}
      */
     sort(col, order) {
         let 
@@ -228,27 +250,27 @@ export class Query {
     }
 
     /**
-     *  @argument       col
-     *  @type           string | Array<string>
-     *  @returns        Query instance
+     *  Adds an ORDER BY ... ASC clause.
+     *  @param {string|Array<string>} col The column or columns.
+     *  @returns {Query}
      */
     sortAsc(col) {
         return this.sort(col, ORDER.ASC);
     }
 
     /**
-     *  @argument       col
-     *  @type           string | Array<string>
-     *  @returns        Query instance
+     *  Adds an ORDER BY ... DESC clause.
+     *  @param {string|Array<string>} col The column or columns.
+     *  @returns {Query}
      */
     sortDesc(col) {
         return this.sort(col, ORDER.DESC);
     }
 
     /**
-     *  @argument       arg
-     *  @type           string | number | boolean | Array<string | number | boolean | Array<...>>
-     *  @returns        
+     *  Runs the query, then counts the rows of the table.
+     *  @param {string|number|boolean|Array<*>} [arg] The values of the `?` placeholders, in order.
+     *  @returns {Promise<{data: Array<Object>, __length__: number, __count__: number, __page__: number, __size__: ?number, __sort__: string}>}
      */
     exec(arg) {
         let array = [];
@@ -264,7 +286,7 @@ export class Query {
     }
 
     /**
-     *  @returns        string
+     *  @returns {string} The SQL of the query.
      */
     toString() {
         return this._query;
@@ -278,17 +300,16 @@ export class Query {
 class Select {
 
     /**
-     *  @argument       query
-     *  @type           Query instance
+     *  @param {Query} query The query to build on.
      */
     constructor(query) {
         this._query = query;
     }
 
     /**
-     *  @argument       table
-     *  @type           string | number | boolean
-     *  @returns        Query instance
+     *  Sets the table.
+     *  @param {string|number|boolean} table The table name.
+     *  @returns {Query}
      */
     from(table) {
         switch(true) {
@@ -309,8 +330,7 @@ class Select {
 class Where {
 
     /**
-     *  @argument       query
-     *  @type           Query instance
+     *  @param {Query} query The query to build on.
      */
     constructor(query) {
         this._query = query;
@@ -318,9 +338,9 @@ class Where {
     }
 
     /**
-     *  @argument       col
-     *  @type           string
-     *  @returns        Statement instance
+     *  Sets the column of the condition.
+     *  @param {string} col The column name.
+     *  @returns {Statement} The comparison builder.
      */
     attr(col) {
         switch(true) {
@@ -338,17 +358,16 @@ class Where {
 class Statement {
 
     /**
-     *  @argument       query
-     *  @type           Query instance
+     *  @param {Query} query The query to build on.
      */
     constructor(query) {
         this._query = query;
     }
 
     /**
-     *  @argument       val
-     *  @type           number | string | boolean
-     *  @returns        Query instance
+     *  Adds `= value`.
+     *  @param {number|string|boolean} [val] The value. Without it, a `?` placeholder.
+     *  @returns {Query}
      */
     eq(val) {
         let value = '?';
@@ -370,24 +389,19 @@ class Statement {
     }
 
     /**
-     *  @argument       val
-     *  @type           number | string | boolean
-     *  @returns        Query instance
+     *  Same as `eq()`.
+     *  @param {number|string|boolean} [val] The value. Without it, a `?` placeholder.
+     *  @returns {Query}
      */
     equals(val) {
         return this.eq(val);
     }
 
     /**
-     *  @argument       val
-     *  @type           number | string
-     *  @returns        Query instance
-     *  
-     *  ----------------
-     *  
-     *  @argument       equal
-     *  @type           boolean
-     *  @returns        Query instance
+     *  Adds `> value`.
+     *  @param {number|string} [val] The value. Without it, a `?` placeholder.
+     *  @param {boolean} [equal] When true, adds `>=` instead.
+     *  @returns {Query}
      */
     gt(val, equal) {
         let value = '?';
@@ -406,24 +420,19 @@ class Statement {
     }
 
     /**
-     *  @argument       val
-     *  @type           number | string
-     *  @returns        Query instance
+     *  Adds `>= value`.
+     *  @param {number|string} [val] The value. Without it, a `?` placeholder.
+     *  @returns {Query}
      */
     gte(val) {
         return this.gt(val, true);
     }
 
     /**
-     *  @argument       val
-     *  @type           number | string
-     *  @returns        Query instance
-     *  
-     *  ----------------
-     *  
-     *  @argument       equal
-     *  @type           boolean
-     *  @returns        Query instance
+     *  Adds `< value`.
+     *  @param {number|string} [val] The value. Without it, a `?` placeholder.
+     *  @param {boolean} [equal] When true, adds `<=` instead.
+     *  @returns {Query}
      */
     lt(val, equal) {
         let value = '?';
@@ -442,18 +451,18 @@ class Statement {
     }
 
     /**
-     *  @argument       val
-     *  @type           number | string
-     *  @returns        Query instance
+     *  Adds `<= value`.
+     *  @param {number|string} [val] The value. Without it, a `?` placeholder.
+     *  @returns {Query}
      */
     lte(val) {
         return this.lt(val, true);
     }
 
     /**
-     *  @argument       val
-     *  @type           number | string | boolean
-     *  @returns        Query instance
+     *  Adds `LIKE value`.
+     *  @param {number|string|boolean} [val] The pattern. Without it, a `?` placeholder.
+     *  @returns {Query}
      */
     like(val) {
         let value = '?';
@@ -480,17 +489,16 @@ class Statement {
 class Insert {
 
     /**
-     *  @argument       query
-     *  @type           Query instance
+     *  @param {Query} query The query to build on.
      */
     constructor(query) {
         this._query = query;
     }
 
     /**
-     *  @argument       columns
-     *  @type           string | Array<string>
-     *  @returns        Insert instance
+     *  Sets the columns of the INSERT.
+     *  @param {string|Array<string>} columns A comma-separated list or an array of columns.
+     *  @returns {Insert}
      */
     cols(columns) {
         let cols = [];
@@ -510,9 +518,9 @@ class Insert {
     }
 
     /**
-     *  @argument       columnValues
-     *  @type           Array<any> (one array per row)
-     *  @returns        Query instance
+     *  Adds the VALUES rows. Each value is escaped.
+     *  @param {...Array<*>} columnValues One array per row. Without rows, one `?` per column.
+     *  @returns {Query}
      */
     values(...columnValues) {
         const rows = columnValues.length
@@ -539,8 +547,7 @@ function setValue(val) {
 class Update {
 
     /**
-     *  @argument       query
-     *  @type           Query instance
+     *  @param {Query} query The query to build on.
      */
     constructor(query) {
         this._query = query;
@@ -548,15 +555,10 @@ class Update {
     }
 
     /**
-     *  @argument       col
-     *  @type           Array<{ column: string, value: any }> | string
-     *  @returns        Query instance
-     *  
-     *  ---------------
-     *  
-     *  @argument       val
-     *  @type           any
-     *  @returns        Query instance
+     *  Adds the SET clause. Each value is escaped.
+     *  @param {string|Object<string, *>} col The column, or an object of columns and values.
+     *  @param {*} [val] The value when `col` is a column. Without it, a `?` placeholder.
+     *  @returns {Query}
      */
     set(col, val) {
         let columns = [];
@@ -592,8 +594,7 @@ class Update {
 class Delete {
 
     /**
-     *  @argument       query
-     *  @type           Query instance
+     *  @param {Query} query The query to build on.
      */
     constructor(query) {
         this._query = query;
@@ -602,9 +603,9 @@ class Delete {
     }
 
     /**
-     *  @argument       table
-     *  @type           string | number | boolean
-     *  @returns        Query instance
+     *  Sets the table.
+     *  @param {string|number|boolean} table The table name.
+     *  @returns {Query}
      */
     from(table) {
         switch(true) {

@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file. The format foll
 
 - JSDoc blocks are above their methods instead of inside the method bodies, so editors show them (#41).
 - Typos fixed in comments, and the internal class `Statment` renamed to `Statement` (#42).
+- JSDoc uses `@param {type} name` and `@returns {type}`, with the types of 1.0.8, and documents `connect()` and the static `of()`, `select()`, `insert()`, `update()` and `delete()` (#43).
 
 ## [1.0.8] - 2026-12-07
 
