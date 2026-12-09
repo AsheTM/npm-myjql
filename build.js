@@ -150,19 +150,19 @@ export class Query {
         }
     }
 
+    /**
+     *  @returns        Query instance | Where instance
+     */
     where() {
-        /**
-         *  @returns        Query instance | Where instance
-         */
         if(!this._where)
             return this._where = new Where(this);
         return this;
     }
 
+    /**
+     *  @returns        Query instance | Where instance
+     */
     and() {
-        /**
-         *  @returns        Query instance | Where instance
-         */
         if(this._where) {
             this._query += ' AND ';
             return this._where;
@@ -170,18 +170,18 @@ export class Query {
         return this;
     }
 
+    /**
+     *  @argument       arg1
+     *  @type           number | { page: number, size: number }
+     *  @returns        Query instance
+     *  
+     *  ----------------
+     *  
+     *  @argument       arg2
+     *  @type           number
+     *  @returns        Query instance
+     */
     limit(arg1 = { page: 1, size: null }, arg2) {
-        /**
-         *  @argument       arg1
-         *  @type           number | { page: number, size: number }
-         *  @returns        Query instance
-         *  
-         *  ----------------
-         *  
-         *  @argument       arg2
-         *  @type           number
-         *  @returns        Query instance
-         */
         this._size = +arg1.size || Number(arg1) || +this._size;
         this._page = (Number(arg2) || +arg1.page || +this._page) - 1;
         switch(true) {
@@ -196,18 +196,18 @@ export class Query {
         return this;
     }
 
+    /**
+     *  @argument       col
+     *  @type           string | Array<string>
+     *  @returns        Query instance
+     *  
+     *  ----------------
+     *  
+     *  @argument       order
+     *  @type           ORDER enum values | { sort: ORDER enum values }
+     *  @returns        Query instance
+     */
     sort(col, order) {
-        /**
-         *  @argument       col
-         *  @type           string | Array<string>
-         *  @returns        Query instance
-         *  
-         *  ----------------
-         *  
-         *  @argument       order
-         *  @type           ORDER enum values | { sort: ORDER enum values }
-         *  @returns        Query instance
-         */
         let 
             column      = '', 
             sortOrder   = String((_.isObject(order) ? order.sort : order) || ORDER.ASC).toUpperCase();
@@ -227,30 +227,30 @@ export class Query {
         return this;
     }
 
+    /**
+     *  @argument       col
+     *  @type           string | Array<string>
+     *  @returns        Query instance
+     */
     sortAsc(col) {
-        /**
-         *  @argument       col
-         *  @type           string | Array<string>
-         *  @returns        Query instance
-         */
         return this.sort(col, ORDER.ASC);
     }
 
+    /**
+     *  @argument       col
+     *  @type           string | Array<string>
+     *  @returns        Query instance
+     */
     sortDesc(col) {
-        /**
-         *  @argument       col
-         *  @type           string | Array<string>
-         *  @returns        Query instance
-         */
         return this.sort(col, ORDER.DESC);
     }
 
+    /**
+     *  @argument       arg
+     *  @type           string | number | boolean | Array<string | number | boolean | Array<...>>
+     *  @returns        
+     */
     exec(arg) {
-        /**
-         *  @argument       arg
-         *  @type           string | number | boolean | Array<string | number | boolean | Array<...>>
-         *  @returns        
-         */
         let array = [];
         switch(true) {
             case _.isString(arg): 
@@ -263,10 +263,10 @@ export class Query {
         return execute(this, array);
     }
 
+    /**
+     *  @returnsstring
+     */
     toString() {
-        /**
-         *  @returnsstring
-         */
         return this._query;
     }
     
@@ -277,20 +277,20 @@ export class Query {
 //////////////////////////////////////////////////////
 class Select {
 
+    /**
+     *  @argument       query
+     *  @type           Query instance
+     */
     constructor(query) {
-        /**
-         *  @argument       query
-         *  @type           Query instance
-         */
         this._query = query;
     }
 
+    /**
+     *  @argument       table
+     *  @type           string | number | boolean
+     *  @returns        Query instance
+     */
     from(table) {
-        /**
-         *  @argument       table
-         *  @type           string | number | boolean
-         *  @returns        Query instance
-         */
         switch(true) {
             case _.isBoolean(table): 
             case _.isNumber(table): 
@@ -308,21 +308,21 @@ class Select {
 
 class Where {
 
+    /**
+     *  @argument       query
+     *  @type           Query instance
+     */
     constructor(query) {
-        /**
-         *  @argument       query
-         *  @type           Query instance
-         */
         this._query = query;
         this._query._query += ' WHERE ';
     }
 
+    /**
+     *  @argument       col
+     *  @type           string
+     *  @returns        Statment instance
+     */
     attr(col) {
-        /**
-         *  @argument       col
-         *  @type           string
-         *  @returns        Statment instance
-         */
         switch(true) {
             case _.isString(col): 
                 this._query._query += escapeIdentifiers(col);
@@ -337,20 +337,20 @@ class Where {
 
 class Statment {
 
+    /**
+     *  @argument       query
+     *  @type           Query instance
+     */
     constructor(query) {
-        /**
-         *  @argument       query
-         *  @type           Query instance
-         */
         this._query = query;
     }
 
+    /**
+     *  @argument       val
+     *  @type           number | string | boolean
+     *  @returns        Query instance
+     */
     eq(val) {
-        /**
-         *  @argument       val
-         *  @type           number | string | boolean
-         *  @returns        Query instance
-         */
         let value = '?';
         switch(true) {
             case _.isUndefined(val):
@@ -369,27 +369,27 @@ class Statment {
         return this._query;
     }
 
+    /**
+     *  @argument       val
+     *  @type           number | string | boolean
+     *  @returns        Query instance
+     */
     equals(val) {
-        /**
-         *  @argument       val
-         *  @type           number | string | boolean
-         *  @returns        Query instance
-         */
         return this.eq(val);
     }
 
+    /**
+     *  @argument       val
+     *  @type           number | string
+     *  @returns        Query instance
+     *  
+     *  ----------------
+     *  
+     *  @argument       equal
+     *  @type           boolean
+     *  @returns        Query instance
+     */
     gt(val, equal) {
-        /**
-         *  @argument       val
-         *  @type           number | string
-         *  @returns        Query instance
-         *  
-         *  ----------------
-         *  
-         *  @argument       equal
-         *  @type           boolean
-         *  @returns        Query instance
-         */
         let value = '?';
         switch(true) {
             case _.isUndefined(val):
@@ -405,27 +405,27 @@ class Statment {
         return this._query;
     }
 
+    /**
+     *  @argument       val
+     *  @type           number | string
+     *  @returns        Query instance
+     */
     gte(val) {
-        /**
-         *  @argument       val
-         *  @type           number | string
-         *  @returns        Query instance
-         */
         return this.gt(val, true);
     }
 
+    /**
+     *  @argument       val
+     *  @type           number | string
+     *  @returns        Query instance
+     *  
+     *  ----------------
+     *  
+     *  @argument       equal
+     *  @type           boolean
+     *  @returns        Query instance
+     */
     lt(val, equal) {
-        /**
-         *  @argument       val
-         *  @type           number | string
-         *  @returns        Query instance
-         *  
-         *  ----------------
-         *  
-         *  @argument       equal
-         *  @type           boolean
-         *  @returns        Query instance
-         */
         let value = '?';
         switch(true) {
             case _.isUndefined(val):
@@ -441,21 +441,21 @@ class Statment {
         return this._query;
     }
 
+    /**
+     *  @argument       val
+     *  @type           number | string
+     *  @returns        Query instance
+     */
     lte(val) {
-        /**
-         *  @argument       val
-         *  @type           number | string
-         *  @returns        Query instance
-         */
         return this.lt(val, true);
     }
 
+    /**
+     *  @argument       val
+     *  @type           number | string | boolean
+     *  @returns        Query instance
+     */
     like(val) {
-        /**
-         *  @argument       val
-         *  @type           number | string | boolean
-         *  @returns        Query instance
-         */
         let value = '?';
         switch(true) {
             case _.isUndefined(val):
@@ -479,20 +479,20 @@ class Statment {
 //////////////////////////////////////////////////////
 class Insert {
 
+    /**
+     *  @argument       query
+     *  @type           Query instance
+     */
     constructor(query) {
-        /**
-         *  @argument       query
-         *  @type           Query instance
-         */
         this._query = query;
     }
 
+    /**
+     *  @argument       columns
+     *  @type           string | Array<string>
+     *  @returns        Insert instance
+     */
     cols(columns) {
-        /**
-         *  @argument       columns
-         *  @type           string | Array<string>
-         *  @returns        Insert instance
-         */
         let cols = [];
         switch(true) {
             case _.isString(columns): 
@@ -509,12 +509,12 @@ class Insert {
         return this;
     }
 
+    /**
+     *  @argument       columnValues
+     *  @type           Array<any> (one array per row)
+     *  @returns        Query instance
+     */
     values(...columnValues) {
-        /**
-         *  @argument       columnValues
-         *  @type           Array<any> (one array per row)
-         *  @returns        Query instance
-         */
         const rows = columnValues.length
             ? columnValues.map(row => {
                 if(!_.isArray(row))
@@ -538,27 +538,27 @@ function setValue(val) {
 //////////////////////////////////////////////////////
 class Update {
 
+    /**
+     *  @argument       query
+     *  @type           Query instance
+     */
     constructor(query) {
-        /**
-         *  @argument       query
-         *  @type           Query instance
-         */
         this._query = query;
         this._query._query += 'SET ';
     }
 
+    /**
+     *  @argument       col
+     *  @type           Array<{ column: string, value: any }> | string
+     *  @returns        Query instance
+     *  
+     *  ---------------
+     *  
+     *  @argument       val
+     *  @type           any
+     *  @returns        Query instance
+     */
     set(col, val) {
-        /**
-         *  @argument       col
-         *  @type           Array<{ column: string, value: any }> | string
-         *  @returns        Query instance
-         *  
-         *  ---------------
-         *  
-         *  @argument       val
-         *  @type           any
-         *  @returns        Query instance
-         */
         let columns = [];
         switch(true) {
             case _.isString(col):
@@ -591,22 +591,22 @@ class Update {
 //////////////////////////////////////////////////////
 class Delete {
 
+    /**
+     *  @argument       query
+     *  @type           Query isntance
+     */
     constructor(query) {
-        /**
-         *  @argument       query
-         *  @type           Query isntance
-         */
         this._query = query;
         this._query._query = 'DELETE FROM ';
         this._query._operation = 'DELETE';
     }
 
+    /**
+     *  @argument       table
+     *  @type           string | number | boolean
+     *  @returns        Query instance
+     */
     from(table) {
-        /**
-         *  @argument       table
-         *  @type           string | number | boolean
-         *  @returns        Query instance
-         */
         switch(true) {
             case _.isBoolean(table): 
             case _.isNumber(table): 
