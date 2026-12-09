@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- JSDoc blocks are above their methods instead of inside the method bodies, so editors show them (#41).
+- Typos fixed in comments, and the internal class `Statment` renamed to `Statement` (#42).
+- JSDoc uses `@param {type} name` and `@returns {type}`, with the types of 1.0.8, and documents `connect()` and the static `of()`, `select()`, `insert()`, `update()` and `delete()` (#43).
+- README has an API reference, with the fields of the `exec()` result (#44).
+
 ## [1.0.8] - 2026-12-07
 
 ### Security

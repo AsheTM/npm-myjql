@@ -20,6 +20,12 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
 var My = Object.seal({
   SQL: null
 });
+
+/**
+ *  Connects to MySQL. The options are those of `mysql.createConnection`.
+ *  @param {Object} connectionConfig The connection options.
+ *  @returns {Object} The `mysql` connection.
+ */
 function connect(connectionConfig) {
   return My.SQL = _mysql["default"].createConnection(connectionConfig);
 }
@@ -91,30 +97,44 @@ var Query = exports.Query = /*#__PURE__*/function () {
     this._table = ''; // String
     this._page = 0; // Number
     this._size = null; // Number
-    this._sort = ORDER.ASC; // Oreder enum
+    this._sort = ORDER.ASC; // Order enum
     this._where = null; // Where instance
   }
+
+  /**
+   *  Wraps your own SQL string.
+   *  @param {string} query The SQL.
+   *  @returns {Query}
+   */
   _createClass(Query, [{
     key: "where",
+    /**
+     *  Starts the WHERE clause. Called again, it returns the same query.
+     *  @returns {Where|Query} The WHERE builder the first time, else the query.
+     */
     value: function where() {
-      /**
-       *  @returns        Query instance | Where instance
-       */
       if (!this._where) return this._where = new Where(this);
       return this;
     }
+    /**
+     *  Adds AND to the WHERE clause.
+     *  @returns {Where|Query} The WHERE builder, or the query when there is no WHERE clause yet.
+     */
   }, {
     key: "and",
     value: function and() {
-      /**
-       *  @returns        Query instance | Where instance
-       */
       if (this._where) {
         this._query += ' AND ';
         return this._where;
       }
       return this;
     }
+    /**
+     *  Adds a LIMIT clause. Pages start at 1.
+     *  @param {number|{page: number, size: number}} [arg1] The page size, or an object with the page and the size.
+     *  @param {number} [arg2] The page, when `arg1` is the size.
+     *  @returns {Query}
+     */
   }, {
     key: "limit",
     value: function limit() {
@@ -123,17 +143,6 @@ var Query = exports.Query = /*#__PURE__*/function () {
         size: null
       };
       var arg2 = arguments.length > 1 ? arguments[1] : undefined;
-      /**
-       *  @argument       arg1
-       *  @type           number | { page: number, size: number }
-       *  @returns        Query instance
-       *  
-       *  ----------------
-       *  
-       *  @argument       arg2
-       *  @type           number
-       *  @returns        Query instance
-       */
       this._size = +arg1.size || Number(arg1) || +this._size;
       this._page = (Number(arg2) || +arg1.page || +this._page) - 1;
       switch (true) {
@@ -147,20 +156,15 @@ var Query = exports.Query = /*#__PURE__*/function () {
       }
       return this;
     }
+    /**
+     *  Adds an ORDER BY clause.
+     *  @param {string|Array<string>} col The column, a comma-separated list or an array of columns.
+     *  @param {'ASC'|'DESC'|{sort: 'ASC'|'DESC'}} [order='ASC'] The order. Any other value throws.
+     *  @returns {Query}
+     */
   }, {
     key: "sort",
     value: function sort(col, order) {
-      /**
-       *  @argument       col
-       *  @type           string | Array<string>
-       *  @returns        Query instance
-       *  
-       *  ----------------
-       *  
-       *  @argument       order
-       *  @type           ORDER enum values | { sort: ORDER enum values }
-       *  @returns        Query instance
-       */
       var column = '',
         sortOrder = String((_lodash["default"].isObject(order) ? order.sort : order) || ORDER.ASC).toUpperCase();
       if (!_lodash["default"].includes(_lodash["default"].values(ORDER), sortOrder)) throwErrorWrongArgs();
@@ -177,34 +181,34 @@ var Query = exports.Query = /*#__PURE__*/function () {
       this._query += " ORDER BY ".concat(escapeIdentifiers(column) + ' ' + this._sort);
       return this;
     }
+    /**
+     *  Adds an ORDER BY ... ASC clause.
+     *  @param {string|Array<string>} col The column or columns.
+     *  @returns {Query}
+     */
   }, {
     key: "sortAsc",
     value: function sortAsc(col) {
-      /**
-       *  @argument       col
-       *  @type           string | Array<string>
-       *  @returns        Query instance
-       */
       return this.sort(col, ORDER.ASC);
     }
+    /**
+     *  Adds an ORDER BY ... DESC clause.
+     *  @param {string|Array<string>} col The column or columns.
+     *  @returns {Query}
+     */
   }, {
     key: "sortDesc",
     value: function sortDesc(col) {
-      /**
-       *  @argument       col
-       *  @type           string | Array<string>
-       *  @returns        Query instance
-       */
       return this.sort(col, ORDER.DESC);
     }
+    /**
+     *  Runs the query, then counts the rows of the table.
+     *  @param {string|number|boolean|Array<*>} [arg] The values of the `?` placeholders, in order.
+     *  @returns {Promise<{data: Array<Object>, __length__: number, __count__: number, __page__: number, __size__: ?number, __sort__: string}>}
+     */
   }, {
     key: "exec",
     value: function exec(arg) {
-      /**
-       *  @argument       arg
-       *  @type           string | number | boolean | Array<string | number | boolean | Array<...>>
-       *  @returns        
-       */
       var array = [];
       switch (true) {
         case _lodash["default"].isString(arg):
@@ -216,12 +220,12 @@ var Query = exports.Query = /*#__PURE__*/function () {
       }
       return execute(this, array);
     }
+    /**
+     *  @returns {string} The SQL of the query.
+     */
   }, {
     key: "toString",
     value: function toString() {
-      /**
-       *  @returnsstring
-       */
       return this._query;
     }
   }], [{
@@ -229,6 +233,11 @@ var Query = exports.Query = /*#__PURE__*/function () {
     value: function of(query) {
       return new Query(query);
     }
+    /**
+     *  Starts a SELECT query.
+     *  @param {string|Array<string>} [cols='*'] A comma-separated list or an array of columns.
+     *  @returns {Select}
+     */
   }, {
     key: "select",
     value: function select() {
@@ -248,6 +257,11 @@ var Query = exports.Query = /*#__PURE__*/function () {
       select._operation = 'SELECT';
       return new Select(select);
     }
+    /**
+     *  Starts an INSERT query.
+     *  @param {string} table The table name.
+     *  @returns {Insert}
+     */
   }, {
     key: "insert",
     value: function insert(table) {
@@ -262,6 +276,11 @@ var Query = exports.Query = /*#__PURE__*/function () {
       }
       return new Insert(query);
     }
+    /**
+     *  Starts an UPDATE query.
+     *  @param {string} table The table name.
+     *  @returns {Update}
+     */
   }, {
     key: "update",
     value: function update(table) {
@@ -277,6 +296,11 @@ var Query = exports.Query = /*#__PURE__*/function () {
       query._query += escapeIdentifiers(table) + ' ';
       return new Update(query);
     }
+    /**
+     *  Starts a DELETE query.
+     *  @param {string} [table] The table name. Without it, call `from()`.
+     *  @returns {Delete|Query} The DELETE builder without a table, else the query.
+     */
   }, {
     key: "delete",
     value: function _delete(table) {
@@ -294,22 +318,22 @@ var Query = exports.Query = /*#__PURE__*/function () {
 // SELECT
 //////////////////////////////////////////////////////
 var Select = /*#__PURE__*/function () {
+  /**
+   *  @param {Query} query The query to build on.
+   */
   function Select(query) {
     _classCallCheck(this, Select);
-    /**
-     *  @argument       query
-     *  @type           Query instance
-     */
     this._query = query;
   }
+
+  /**
+   *  Sets the table.
+   *  @param {string|number|boolean} table The table name.
+   *  @returns {Query}
+   */
   _createClass(Select, [{
     key: "from",
     value: function from(table) {
-      /**
-       *  @argument       table
-       *  @type           string | number | boolean
-       *  @returns        Query instance
-       */
       switch (true) {
         case _lodash["default"].isBoolean(table):
         case _lodash["default"].isNumber(table):
@@ -326,23 +350,23 @@ var Select = /*#__PURE__*/function () {
   return Select;
 }();
 var Where = /*#__PURE__*/function () {
+  /**
+   *  @param {Query} query The query to build on.
+   */
   function Where(query) {
     _classCallCheck(this, Where);
-    /**
-     *  @argument       query
-     *  @type           Query instance
-     */
     this._query = query;
     this._query._query += ' WHERE ';
   }
+
+  /**
+   *  Sets the column of the condition.
+   *  @param {string} col The column name.
+   *  @returns {Statement} The comparison builder.
+   */
   _createClass(Where, [{
     key: "attr",
     value: function attr(col) {
-      /**
-       *  @argument       col
-       *  @type           string
-       *  @returns        Statment instance
-       */
       switch (true) {
         case _lodash["default"].isString(col):
           this._query._query += escapeIdentifiers(col);
@@ -350,28 +374,28 @@ var Where = /*#__PURE__*/function () {
         default:
           throwErrorWrongArgs();
       }
-      return new Statment(this._query);
+      return new Statement(this._query);
     }
   }]);
   return Where;
 }();
-var Statment = /*#__PURE__*/function () {
-  function Statment(query) {
-    _classCallCheck(this, Statment);
-    /**
-     *  @argument       query
-     *  @type           Query instance
-     */
+var Statement = /*#__PURE__*/function () {
+  /**
+   *  @param {Query} query The query to build on.
+   */
+  function Statement(query) {
+    _classCallCheck(this, Statement);
     this._query = query;
   }
-  _createClass(Statment, [{
+
+  /**
+   *  Adds `= value`.
+   *  @param {number|string|boolean} [val] The value. Without it, a `?` placeholder.
+   *  @returns {Query}
+   */
+  _createClass(Statement, [{
     key: "eq",
     value: function eq(val) {
-      /**
-       *  @argument       val
-       *  @type           number | string | boolean
-       *  @returns        Query instance
-       */
       var value = '?';
       switch (true) {
         case _lodash["default"].isUndefined(val):
@@ -389,30 +413,25 @@ var Statment = /*#__PURE__*/function () {
       this._query._query += " = ".concat(value);
       return this._query;
     }
+    /**
+     *  Same as `eq()`.
+     *  @param {number|string|boolean} [val] The value. Without it, a `?` placeholder.
+     *  @returns {Query}
+     */
   }, {
     key: "equals",
     value: function equals(val) {
-      /**
-       *  @argument       val
-       *  @type           number | string | boolean
-       *  @returns        Query instance
-       */
       return this.eq(val);
     }
+    /**
+     *  Adds `> value`.
+     *  @param {number|string} [val] The value. Without it, a `?` placeholder.
+     *  @param {boolean} [equal] When true, adds `>=` instead.
+     *  @returns {Query}
+     */
   }, {
     key: "gt",
     value: function gt(val, equal) {
-      /**
-       *  @argument       val
-       *  @type           number | string
-       *  @returns        Query instance
-       *  
-       *  ----------------
-       *  
-       *  @argument       equal
-       *  @type           boolean
-       *  @returns        Query instance
-       */
       var value = '?';
       switch (true) {
         case _lodash["default"].isUndefined(val):
@@ -427,30 +446,25 @@ var Statment = /*#__PURE__*/function () {
       this._query._query += " >".concat(equal ? '=' : '', " ").concat(value);
       return this._query;
     }
+    /**
+     *  Adds `>= value`.
+     *  @param {number|string} [val] The value. Without it, a `?` placeholder.
+     *  @returns {Query}
+     */
   }, {
     key: "gte",
     value: function gte(val) {
-      /**
-       *  @argument       val
-       *  @type           number | string
-       *  @returns        Query instance
-       */
       return this.gt(val, true);
     }
+    /**
+     *  Adds `< value`.
+     *  @param {number|string} [val] The value. Without it, a `?` placeholder.
+     *  @param {boolean} [equal] When true, adds `<=` instead.
+     *  @returns {Query}
+     */
   }, {
     key: "lt",
     value: function lt(val, equal) {
-      /**
-       *  @argument       val
-       *  @type           number | string
-       *  @returns        Query instance
-       *  
-       *  ----------------
-       *  
-       *  @argument       equal
-       *  @type           boolean
-       *  @returns        Query instance
-       */
       var value = '?';
       switch (true) {
         case _lodash["default"].isUndefined(val):
@@ -465,24 +479,24 @@ var Statment = /*#__PURE__*/function () {
       this._query._query += " <".concat(equal ? '=' : '', " ").concat(value);
       return this._query;
     }
+    /**
+     *  Adds `<= value`.
+     *  @param {number|string} [val] The value. Without it, a `?` placeholder.
+     *  @returns {Query}
+     */
   }, {
     key: "lte",
     value: function lte(val) {
-      /**
-       *  @argument       val
-       *  @type           number | string
-       *  @returns        Query instance
-       */
       return this.lt(val, true);
     }
+    /**
+     *  Adds `LIKE value`.
+     *  @param {number|string|boolean} [val] The pattern. Without it, a `?` placeholder.
+     *  @returns {Query}
+     */
   }, {
     key: "like",
     value: function like(val) {
-      /**
-       *  @argument       val
-       *  @type           number | string | boolean
-       *  @returns        Query instance
-       */
       var value = '?';
       switch (true) {
         case _lodash["default"].isUndefined(val):
@@ -499,27 +513,27 @@ var Statment = /*#__PURE__*/function () {
       return this._query;
     }
   }]);
-  return Statment;
+  return Statement;
 }(); //////////////////////////////////////////////////////
 // INSERT
 //////////////////////////////////////////////////////
 var Insert = /*#__PURE__*/function () {
+  /**
+   *  @param {Query} query The query to build on.
+   */
   function Insert(query) {
     _classCallCheck(this, Insert);
-    /**
-     *  @argument       query
-     *  @type           Query instance
-     */
     this._query = query;
   }
+
+  /**
+   *  Sets the columns of the INSERT.
+   *  @param {string|Array<string>} columns A comma-separated list or an array of columns.
+   *  @returns {Insert}
+   */
   _createClass(Insert, [{
     key: "cols",
     value: function cols(columns) {
-      /**
-       *  @argument       columns
-       *  @type           string | Array<string>
-       *  @returns        Insert instance
-       */
       var cols = [];
       switch (true) {
         case _lodash["default"].isString(columns):
@@ -537,17 +551,17 @@ var Insert = /*#__PURE__*/function () {
       this._query._query += "(".concat(escapeIdentifiers(this._query._col.join(',')), ") ");
       return this;
     }
+    /**
+     *  Adds the VALUES rows. Each value is escaped.
+     *  @param {...Array<*>} columnValues One array per row. Without rows, one `?` per column.
+     *  @returns {Query}
+     */
   }, {
     key: "values",
     value: function values() {
       for (var _len = arguments.length, columnValues = new Array(_len), _key = 0; _key < _len; _key++) {
         columnValues[_key] = arguments[_key];
       }
-      /**
-       *  @argument       columnValues
-       *  @type           Array<any> (one array per row)
-       *  @returns        Query instance
-       */
       var rows = columnValues.length ? columnValues.map(function (row) {
         if (!_lodash["default"].isArray(row)) throwErrorWrongArgs();
         return row.map(function (value) {
@@ -572,29 +586,24 @@ function setValue(val) {
 }
 //////////////////////////////////////////////////////
 var Update = /*#__PURE__*/function () {
+  /**
+   *  @param {Query} query The query to build on.
+   */
   function Update(query) {
     _classCallCheck(this, Update);
-    /**
-     *  @argument       query
-     *  @type           Query instance
-     */
     this._query = query;
     this._query._query += 'SET ';
   }
+
+  /**
+   *  Adds the SET clause. Each value is escaped.
+   *  @param {string|Object<string, *>} col The column, or an object of columns and values.
+   *  @param {*} [val] The value when `col` is a column. Without it, a `?` placeholder.
+   *  @returns {Query}
+   */
   _createClass(Update, [{
     key: "set",
     value: function set(col, val) {
-      /**
-       *  @argument       col
-       *  @type           Array<{ column: string, value: any }> | string
-       *  @returns        Query instance
-       *  
-       *  ---------------
-       *  
-       *  @argument       val
-       *  @type           any
-       *  @returns        Query instance
-       */
       var columns = [];
       switch (true) {
         case _lodash["default"].isString(col):
@@ -625,24 +634,24 @@ var Update = /*#__PURE__*/function () {
 // DELETE
 //////////////////////////////////////////////////////
 var Delete = /*#__PURE__*/function () {
+  /**
+   *  @param {Query} query The query to build on.
+   */
   function Delete(query) {
     _classCallCheck(this, Delete);
-    /**
-     *  @argument       query
-     *  @type           Query isntance
-     */
     this._query = query;
     this._query._query = 'DELETE FROM ';
     this._query._operation = 'DELETE';
   }
+
+  /**
+   *  Sets the table.
+   *  @param {string|number|boolean} table The table name.
+   *  @returns {Query}
+   */
   _createClass(Delete, [{
     key: "from",
     value: function from(table) {
-      /**
-       *  @argument       table
-       *  @type           string | number | boolean
-       *  @returns        Query instance
-       */
       switch (true) {
         case _lodash["default"].isBoolean(table):
         case _lodash["default"].isNumber(table):
