@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Changed
 
 - JSDoc blocks are above their methods instead of inside the method bodies, so editors show them (#41).
+- Typos fixed in comments, and the internal class `Statment` renamed to `Statement` (#42).
 
 ## [1.0.8] - 2026-12-07
 
