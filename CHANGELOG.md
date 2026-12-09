@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- JSDoc blocks are above their methods instead of inside the method bodies, so editors show them (#41).
+
 ## [1.0.8] - 2026-12-07
 
 ### Security
