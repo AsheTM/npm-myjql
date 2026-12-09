@@ -91,7 +91,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
     this._table = ''; // String
     this._page = 0; // Number
     this._size = null; // Number
-    this._sort = ORDER.ASC; // Oreder enum
+    this._sort = ORDER.ASC; // Order enum
     this._where = null; // Where instance
   }
   _createClass(Query, [{
@@ -217,7 +217,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
       return execute(this, array);
     }
     /**
-     *  @returnsstring
+     *  @returns        string
      */
   }, {
     key: "toString",
@@ -340,7 +340,7 @@ var Where = /*#__PURE__*/function () {
   /**
    *  @argument       col
    *  @type           string
-   *  @returns        Statment instance
+   *  @returns        Statement instance
    */
   _createClass(Where, [{
     key: "attr",
@@ -352,18 +352,18 @@ var Where = /*#__PURE__*/function () {
         default:
           throwErrorWrongArgs();
       }
-      return new Statment(this._query);
+      return new Statement(this._query);
     }
   }]);
   return Where;
 }();
-var Statment = /*#__PURE__*/function () {
+var Statement = /*#__PURE__*/function () {
   /**
    *  @argument       query
    *  @type           Query instance
    */
-  function Statment(query) {
-    _classCallCheck(this, Statment);
+  function Statement(query) {
+    _classCallCheck(this, Statement);
     this._query = query;
   }
 
@@ -372,7 +372,7 @@ var Statment = /*#__PURE__*/function () {
    *  @type           number | string | boolean
    *  @returns        Query instance
    */
-  _createClass(Statment, [{
+  _createClass(Statement, [{
     key: "eq",
     value: function eq(val) {
       var value = '?';
@@ -502,7 +502,7 @@ var Statment = /*#__PURE__*/function () {
       return this._query;
     }
   }]);
-  return Statment;
+  return Statement;
 }(); //////////////////////////////////////////////////////
 // INSERT
 //////////////////////////////////////////////////////
@@ -632,7 +632,7 @@ var Update = /*#__PURE__*/function () {
 var Delete = /*#__PURE__*/function () {
   /**
    *  @argument       query
-   *  @type           Query isntance
+   *  @type           Query instance
    */
   function Delete(query) {
     _classCallCheck(this, Delete);

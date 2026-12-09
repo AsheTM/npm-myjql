@@ -87,7 +87,7 @@ export class Query {
         this._table = '';           // String
         this._page  = 0;            // Number
         this._size  = null;         // Number
-        this._sort  = ORDER.ASC;    // Oreder enum
+        this._sort  = ORDER.ASC;    // Order enum
         this._where = null;         // Where instance
     }
 
@@ -264,7 +264,7 @@ export class Query {
     }
 
     /**
-     *  @returnsstring
+     *  @returns        string
      */
     toString() {
         return this._query;
@@ -320,7 +320,7 @@ class Where {
     /**
      *  @argument       col
      *  @type           string
-     *  @returns        Statment instance
+     *  @returns        Statement instance
      */
     attr(col) {
         switch(true) {
@@ -330,12 +330,12 @@ class Where {
             default: 
                 throwErrorWrongArgs();
         }
-        return new Statment(this._query);
+        return new Statement(this._query);
     }
     
 }
 
-class Statment {
+class Statement {
 
     /**
      *  @argument       query
@@ -593,7 +593,7 @@ class Delete {
 
     /**
      *  @argument       query
-     *  @type           Query isntance
+     *  @type           Query instance
      */
     constructor(query) {
         this._query = query;
