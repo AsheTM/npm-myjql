@@ -1,6 +1,6 @@
 {
   "name": "myjql",
-  "version": "1.0.9",
+  "version": "1.1.0",
   "description": "Chain methods to build and run MySQL queries.",
   "main": "index.js",
   "files": [
