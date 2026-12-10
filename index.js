@@ -221,6 +221,19 @@ var Query = exports.Query = /*#__PURE__*/function () {
       return execute(this, array);
     }
     /**
+     *  Adds more columns to the SET clause of an UPDATE query, before `where()`.
+     *  @param {string|Object<string, *>} col The column, or an object of columns and values.
+     *  @param {*} [val] The value when `col` is a column. Without it, a `?` placeholder.
+     *  @returns {Query}
+     */
+  }, {
+    key: "set",
+    value: function set(col, val) {
+      if (this._operation !== 'UPDATE' || this._where) throwErrorWrongArgs();
+      this._query += ', ' + setPairs(col, val);
+      return this;
+    }
+    /**
      *  @returns {string} The SQL of the query.
      */
   }, {
@@ -604,33 +617,39 @@ var Update = /*#__PURE__*/function () {
   _createClass(Update, [{
     key: "set",
     value: function set(col, val) {
-      var columns = [];
-      switch (true) {
-        case _lodash["default"].isString(col):
-          columns = [{
-            column: col,
-            value: setValue(val)
-          }];
-          break;
-        case _lodash["default"].isObject(col):
-          for (var column in col) {
-            columns.push({
-              column: column,
-              value: setValue(col[column])
-            });
-          }
-          break;
-        default:
-          throwErrorWrongArgs();
-      }
-      this._query._query += columns.reduce(function (acc, item) {
-        return "".concat(acc ? acc + ', ' : '').concat(escapeIdentifiers(item.column), " = ").concat(item.value);
-      }, null);
+      this._query._query += setPairs(col, val);
       return this._query;
     }
   }]);
   return Update;
 }(); //////////////////////////////////////////////////////
+// Builds `col = value` pairs from a column and a value, or from an object.
+function setPairs(col, val) {
+  var columns = [];
+  switch (true) {
+    case _lodash["default"].isString(col):
+      columns = [{
+        column: col,
+        value: setValue(val)
+      }];
+      break;
+    case _lodash["default"].isObject(col):
+      for (var column in col) {
+        columns.push({
+          column: column,
+          value: setValue(col[column])
+        });
+      }
+      break;
+    default:
+      throwErrorWrongArgs();
+  }
+  return columns.map(function (item) {
+    return "".concat(escapeIdentifiers(item.column), " = ").concat(item.value);
+  }).join(', ');
+}
+//////////////////////////////////////////////////////
+
 // DELETE
 //////////////////////////////////////////////////////
 var Delete = /*#__PURE__*/function () {

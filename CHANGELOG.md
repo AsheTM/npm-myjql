@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `set()` can be chained on an UPDATE query, before `where()`: `update('t').set('a', 1).set({ b: 2 })` (#51).
+
+### Changed
+
+- The package ships only `index.js`, the README, the CHANGELOG, the LICENSE and `package.json` (#47).
+- `engines.node` is `>=20`, the versions the CI tests (#48).
+- `LICENSE` file added (ISC) (#49).
+- CI runs the tests on Node 20, 22 and 24, and checks that `index.js` is built from `build.js` (#50).
+
 ## [1.0.9] - 2026-12-09
 
 ### Changed
