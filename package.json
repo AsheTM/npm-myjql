@@ -3,6 +3,10 @@
   "version": "1.0.9",
   "description": "Chain methods to build and run MySQL queries.",
   "main": "index.js",
+  "files": [
+    "index.js",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "build": "babel build.js -o ./index.js",
     "test": "node --test"
