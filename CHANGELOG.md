@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file. The format foll
 
 - The package ships only `index.js`, the README, the CHANGELOG, the LICENSE and `package.json` (#47).
 - `engines.node` is `>=20`, the versions the CI tests (#48).
+- `LICENSE` file added (ISC) (#49).
 
 ## [1.0.9] - 2026-12-09
 
