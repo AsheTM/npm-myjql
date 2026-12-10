@@ -7,6 +7,9 @@
     "index.js",
     "CHANGELOG.md"
   ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "babel build.js -o ./index.js",
     "test": "node --test"
