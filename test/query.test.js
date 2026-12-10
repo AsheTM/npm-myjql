@@ -182,3 +182,10 @@ test('like, gt, gte, lt and lte with no argument output a placeholder', () => {
     assert.equal(String(where().lt()), 'SELECT * FROM `t` WHERE `a` < ?');
     assert.equal(String(where().lte()), 'SELECT * FROM `t` WHERE `a` <= ?');
 });
+
+test('set can be chained on an UPDATE query', () => {
+    assert.equal(String(Query.update('t').set('a', 1).set({ b: 'x', c: 0 }).set('d').where().attr('id').eq(1)),
+        "UPDATE `t` SET `a` = 1, `b` = 'x', `c` = 0, `d` = ? WHERE `id` = 1");
+    assert.throws(() => Query.select('*').from('t').set('a', 1));
+    assert.throws(() => Query.update('t').set('a', 1).where().attr('id').eq(1).set('b', 2));
+});
