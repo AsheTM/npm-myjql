@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `set()` can be chained on an UPDATE query, before `where()`: `update('t').set('a', 1).set({ b: 2 })` (#51).
+
 ### Changed
 
 - The package ships only `index.js`, the README, the CHANGELOG, the LICENSE and `package.json` (#47).

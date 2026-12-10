@@ -117,6 +117,8 @@ let updateQuery = myjql.Query
 //          colB: 25,
 //          colC: true
 //      })
+//      .set('colA', 'NewValue')                // Or chain set() calls,
+//          .set('colB', 25)                    // before where()
         .where()                                // You can also chain it with where
             .attr('colId')
                 .eq(25)
@@ -200,6 +202,7 @@ API reference
 | `.cols(columns)` | `Insert` | `Insert` | A comma-separated string or an array. |
 | `.values(...rows)` | `Insert` | `Query` | One array per row; each value is escaped. No rows: one `?` per column. |
 | `.set(col, val?)` / `.set({ col: val })` | `Update` | `Query` | Each value is escaped. No `val`: `?`. |
+| `.set(...)` again | `Query` (UPDATE) | `Query` | Adds more columns, before `.where()`. Throws on other queries. |
 
 ### Query
 
