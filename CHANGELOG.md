@@ -8,6 +8,10 @@ All notable changes to this project are documented in this file. The format foll
 
 - The `lodash` dependency: plain JS checks with the same behaviour replace it. `mysql` is the only dependency left (#54).
 
+### Changed
+
+- The source is split from `build.js` into `src/` files (one per class or helper group) and built into `lib/`; `main` is `lib/index.js`. `require('myjql')` and the public API are unchanged; the deep path `require('myjql/index.js')` no longer exists (#55).
+
 ## [1.1.0] - 2026-12-10
 
 ### Added

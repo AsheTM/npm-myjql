@@ -1,0 +1,54 @@
+import connection from 'mysql';
+
+// Type checks, with the behaviour of the lodash functions they replace.
+export const isString    = val => typeof val === 'string';
+export const isNumber    = val => typeof val === 'number';
+export const isBoolean   = val => typeof val === 'boolean';
+export const isArray     = Array.isArray;
+export const isObject    = val => val !== null && (typeof val === 'object' || typeof val === 'function');
+export const isUndefined = val => val === undefined;
+
+// Escapes plain table and column names with backticks; keeps `*` and
+// passes expressions (for example `COUNT(*)`) through unchanged.
+export function escapeIdentifiers(names) {
+    return String(names)
+        .split(',')
+        .map(name => name.trim())
+        .map(name => /^[\w.]+$/.test(name) ? connection.escapeId(name) : name)
+        .join(', ');
+}
+
+export function throwErrorWrongArgs() {
+    throw new Error("Wrong args given !");
+}
+
+// No value gives a `?` placeholder; any other value is escaped.
+export function setValue(val) {
+    return isUndefined(val) ? '?' : connection.escape(val);
+}
+
+// Builds `col = value` pairs from a column and a value, or from an object.
+export function setPairs(col, val) {
+    let columns = [];
+    switch(true) {
+        case isString(col):
+            columns = [
+                {
+                    column: col, 
+                    value:  setValue(val)
+                }
+            ]; 
+            break;
+        case isObject(col): 
+            for(let column in col) {
+                columns.push({
+                    column, 
+                    value:  setValue(col[column])
+                });
+            }
+            break;
+        default: 
+            throwErrorWrongArgs();
+    }
+    return columns.map(item => `${ escapeIdentifiers(item.column) } = ${ item.value }`).join(', ');
+}

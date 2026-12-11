@@ -2,16 +2,16 @@
   "name": "myjql",
   "version": "1.1.0",
   "description": "Chain methods to build and run MySQL queries.",
-  "main": "index.js",
+  "main": "lib/index.js",
   "files": [
-    "index.js",
+    "lib",
     "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "babel build.js -o ./index.js",
+    "build": "babel src -d lib",
     "test": "node --test"
   },
   "author": {
