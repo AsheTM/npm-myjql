@@ -7,16 +7,32 @@ exports.Query = exports.ORDER = void 0;
 exports.connect = connect;
 exports["default"] = void 0;
 exports.execute = execute;
-var _lodash = _interopRequireDefault(require("lodash"));
 var _mysql = _interopRequireDefault(require("mysql"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
 function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
 function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+// Type checks, with the behaviour of the lodash functions they replace.
+var isString = function isString(val) {
+  return typeof val === 'string';
+};
+var isNumber = function isNumber(val) {
+  return typeof val === 'number';
+};
+var isBoolean = function isBoolean(val) {
+  return typeof val === 'boolean';
+};
+var isArray = Array.isArray;
+var isObject = function isObject(val) {
+  return val !== null && (_typeof(val) === 'object' || typeof val === 'function');
+};
+var isUndefined = function isUndefined(val) {
+  return val === undefined;
+};
 var My = Object.seal({
   SQL: null
 });
@@ -88,8 +104,8 @@ var Query = exports.Query = /*#__PURE__*/function () {
     _classCallCheck(this, Query);
     this._operation = null; // Operation (SELECT, UPDATE, DELETE, INSERT)
     switch (false) {
-      case _lodash["default"].isArray(col):
-      case _lodash["default"].isString(query):
+      case isArray(col):
+      case isString(query):
         throwErrorWrongArgs();
     }
     this._query = query; // String
@@ -151,7 +167,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
           this._page = 1;
           this._size = null;
           break;
-        case _lodash["default"].isNumber(this._size) && _lodash["default"].isNumber(this._page):
+        case isNumber(this._size) && isNumber(this._page):
           this._query += " LIMIT ".concat(this._page * this._size + ',' + this._size);
       }
       return this;
@@ -166,12 +182,12 @@ var Query = exports.Query = /*#__PURE__*/function () {
     key: "sort",
     value: function sort(col, order) {
       var column = '',
-        sortOrder = String((_lodash["default"].isObject(order) ? order.sort : order) || ORDER.ASC).toUpperCase();
-      if (!_lodash["default"].includes(_lodash["default"].values(ORDER), sortOrder)) throwErrorWrongArgs();
+        sortOrder = String((isObject(order) ? order.sort : order) || ORDER.ASC).toUpperCase();
+      if (!Object.values(ORDER).includes(sortOrder)) throwErrorWrongArgs();
       switch (true) {
-        case _lodash["default"].isArray(col):
+        case isArray(col):
           col = col.join(', ');
-        case _lodash["default"].isString(col):
+        case isString(col):
           column += col;
           break;
         default:
@@ -211,11 +227,11 @@ var Query = exports.Query = /*#__PURE__*/function () {
     value: function exec(arg) {
       var array = [];
       switch (true) {
-        case _lodash["default"].isString(arg):
-        case _lodash["default"].isNumber(arg):
-        case _lodash["default"].isBoolean(arg):
-        case _lodash["default"].isArray(arg):
-          array = _lodash["default"].flattenDepth([arg], Infinity);
+        case isString(arg):
+        case isNumber(arg):
+        case isBoolean(arg):
+        case isArray(arg):
+          array = [arg].flat(Infinity);
           break;
       }
       return execute(this, array);
@@ -258,9 +274,9 @@ var Query = exports.Query = /*#__PURE__*/function () {
       var columns = [],
         query = 'SELECT';
       switch (true) {
-        case _lodash["default"].isArray(cols):
-        case _lodash["default"].isString(cols):
-          columns = _lodash["default"].flattenDepth([cols], Infinity);
+        case isArray(cols):
+        case isString(cols):
+          columns = [cols].flat(Infinity);
           break;
         default:
           throwErrorWrongArgs();
@@ -281,7 +297,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
       var query = new Query("INSERT INTO ");
       query._operation = "INSERT";
       switch (true) {
-        case _lodash["default"].isString(table):
+        case isString(table):
           query._query += escapeIdentifiers(query._table = table) + " ";
           break;
         default:
@@ -300,7 +316,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
       var query = new Query('UPDATE ');
       query._operation = 'UPDATE';
       switch (true) {
-        case _lodash["default"].isString(table):
+        case isString(table):
           query._table = table;
           break;
         default:
@@ -319,7 +335,7 @@ var Query = exports.Query = /*#__PURE__*/function () {
     value: function _delete(table) {
       var deleteFrom = new Delete(new Query(''));
       switch (true) {
-        case _lodash["default"].isString(table):
+        case isString(table):
           return deleteFrom.from(table);
         default:
           return deleteFrom;
@@ -348,9 +364,9 @@ var Select = /*#__PURE__*/function () {
     key: "from",
     value: function from(table) {
       switch (true) {
-        case _lodash["default"].isBoolean(table):
-        case _lodash["default"].isNumber(table):
-        case _lodash["default"].isString(table):
+        case isBoolean(table):
+        case isNumber(table):
+        case isString(table):
           this._query._table = String(table);
           this._query._query += ' FROM ' + escapeIdentifiers(this._query._table);
           break;
@@ -381,7 +397,7 @@ var Where = /*#__PURE__*/function () {
     key: "attr",
     value: function attr(col) {
       switch (true) {
-        case _lodash["default"].isString(col):
+        case isString(col):
           this._query._query += escapeIdentifiers(col);
           break;
         default:
@@ -411,13 +427,13 @@ var Statement = /*#__PURE__*/function () {
     value: function eq(val) {
       var value = '?';
       switch (true) {
-        case _lodash["default"].isUndefined(val):
+        case isUndefined(val):
           break;
-        case _lodash["default"].isNumber(val):
-        case _lodash["default"].isBoolean(val):
+        case isNumber(val):
+        case isBoolean(val):
           value = val;
           break;
-        case _lodash["default"].isString(val):
+        case isString(val):
           value = _mysql["default"].escape(String(val));
           break;
         default:
@@ -447,10 +463,10 @@ var Statement = /*#__PURE__*/function () {
     value: function gt(val, equal) {
       var value = '?';
       switch (true) {
-        case _lodash["default"].isUndefined(val):
+        case isUndefined(val):
           break;
-        case _lodash["default"].isString(val) && !Number.isNaN(val):
-        case _lodash["default"].isNumber(val):
+        case isString(val) && !Number.isNaN(val):
+        case isNumber(val):
           value = _mysql["default"].escape(val);
           break;
         default:
@@ -480,10 +496,10 @@ var Statement = /*#__PURE__*/function () {
     value: function lt(val, equal) {
       var value = '?';
       switch (true) {
-        case _lodash["default"].isUndefined(val):
+        case isUndefined(val):
           break;
-        case _lodash["default"].isString(val) && !Number.isNaN(val):
-        case _lodash["default"].isNumber(val):
+        case isString(val) && !Number.isNaN(val):
+        case isNumber(val):
           value = _mysql["default"].escape(val);
           break;
         default:
@@ -512,11 +528,11 @@ var Statement = /*#__PURE__*/function () {
     value: function like(val) {
       var value = '?';
       switch (true) {
-        case _lodash["default"].isUndefined(val):
+        case isUndefined(val):
           break;
-        case _lodash["default"].isNumber(val):
-        case _lodash["default"].isBoolean(val):
-        case _lodash["default"].isString(val):
+        case isNumber(val):
+        case isBoolean(val):
+        case isString(val):
           value = _mysql["default"].escape(String(val));
           break;
         default:
@@ -549,10 +565,10 @@ var Insert = /*#__PURE__*/function () {
     value: function cols(columns) {
       var cols = [];
       switch (true) {
-        case _lodash["default"].isString(columns):
+        case isString(columns):
           cols = columns.split(',');
           break;
-        case _lodash["default"].isArray(columns):
+        case isArray(columns):
           cols = columns;
           break;
         default:
@@ -576,7 +592,7 @@ var Insert = /*#__PURE__*/function () {
         columnValues[_key] = arguments[_key];
       }
       var rows = columnValues.length ? columnValues.map(function (row) {
-        if (!_lodash["default"].isArray(row)) throwErrorWrongArgs();
+        if (!isArray(row)) throwErrorWrongArgs();
         return row.map(function (value) {
           return _mysql["default"].escape(value);
         });
@@ -595,7 +611,7 @@ var Insert = /*#__PURE__*/function () {
 //////////////////////////////////////////////////////
 // No value gives a `?` placeholder; any other value is escaped.
 function setValue(val) {
-  return _lodash["default"].isUndefined(val) ? '?' : _mysql["default"].escape(val);
+  return isUndefined(val) ? '?' : _mysql["default"].escape(val);
 }
 //////////////////////////////////////////////////////
 var Update = /*#__PURE__*/function () {
@@ -627,13 +643,13 @@ var Update = /*#__PURE__*/function () {
 function setPairs(col, val) {
   var columns = [];
   switch (true) {
-    case _lodash["default"].isString(col):
+    case isString(col):
       columns = [{
         column: col,
         value: setValue(val)
       }];
       break;
-    case _lodash["default"].isObject(col):
+    case isObject(col):
       for (var column in col) {
         columns.push({
           column: column,
@@ -672,9 +688,9 @@ var Delete = /*#__PURE__*/function () {
     key: "from",
     value: function from(table) {
       switch (true) {
-        case _lodash["default"].isBoolean(table):
-        case _lodash["default"].isNumber(table):
-        case _lodash["default"].isString(table):
+        case isBoolean(table):
+        case isNumber(table):
+        case isString(table):
           this._query._table = String(table);
           this._query._query += escapeIdentifiers(this._query._table);
           break;
