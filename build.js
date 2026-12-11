@@ -1,5 +1,12 @@
-import _                        from 'lodash';
 import connection               from 'mysql';
+
+// Type checks, with the behaviour of the lodash functions they replace.
+const isString    = val => typeof val === 'string';
+const isNumber    = val => typeof val === 'number';
+const isBoolean   = val => typeof val === 'boolean';
+const isArray     = Array.isArray;
+const isObject    = val => val !== null && (typeof val === 'object' || typeof val === 'function');
+const isUndefined = val => val === undefined;
 
 
 var My = Object.seal({
@@ -83,8 +90,8 @@ export class Query {
     constructor(query, col = []) {
         this._operation = null;     // Operation (SELECT, UPDATE, DELETE, INSERT)
         switch(false) {
-            case _.isArray(col): 
-            case _.isString(query): 
+            case isArray(col): 
+            case isString(query): 
                 throwErrorWrongArgs();
         }
         this._query = query;        // String
@@ -115,9 +122,9 @@ export class Query {
             columns = [], 
             query = 'SELECT';
         switch(true) {
-            case _.isArray(cols):
-            case _.isString(cols):
-                columns = _.flattenDepth([cols], Infinity);
+            case isArray(cols):
+            case isString(cols):
+                columns = [cols].flat(Infinity);
                 break;
             default: 
                 throwErrorWrongArgs();
@@ -137,7 +144,7 @@ export class Query {
         let query = new Query("INSERT INTO ");
         query._operation = "INSERT";
         switch(true) {
-            case _.isString(table): 
+            case isString(table): 
                 query._query += escapeIdentifiers(query._table = table) + " ";
                 break;
             default: 
@@ -155,7 +162,7 @@ export class Query {
         let query = new Query('UPDATE ');
         query._operation = 'UPDATE';
         switch(true) {
-            case _.isString(table): 
+            case isString(table): 
                 query._table = table;
                 break;
             default: 
@@ -173,7 +180,7 @@ export class Query {
     static delete(table) {
         let deleteFrom = new Delete(new Query(''));
         switch(true) {
-            case _.isString(table):
+            case isString(table):
                 return deleteFrom.from(table);
             default: 
                 return deleteFrom;
@@ -217,7 +224,7 @@ export class Query {
                 this._page = 1;
                 this._size = null;
                 break;
-            case _.isNumber(this._size) && _.isNumber(this._page): 
+            case isNumber(this._size) && isNumber(this._page): 
                 this._query += ` LIMIT ${ this._page * this._size + ',' + this._size }`;
         }
         return this;
@@ -232,13 +239,13 @@ export class Query {
     sort(col, order) {
         let 
             column      = '', 
-            sortOrder   = String((_.isObject(order) ? order.sort : order) || ORDER.ASC).toUpperCase();
-        if(!_.includes(_.values(ORDER), sortOrder))
+            sortOrder   = String((isObject(order) ? order.sort : order) || ORDER.ASC).toUpperCase();
+        if(!Object.values(ORDER).includes(sortOrder))
             throwErrorWrongArgs();
         switch(true) {
-            case _.isArray(col):
+            case isArray(col):
                 col = col.join(', ');
-            case _.isString(col):
+            case isString(col):
                 column += col;
                 break;
             default:
@@ -275,11 +282,11 @@ export class Query {
     exec(arg) {
         let array = [];
         switch(true) {
-            case _.isString(arg): 
-            case _.isNumber(arg): 
-            case _.isBoolean(arg): 
-            case _.isArray(arg): 
-                array = _.flattenDepth([arg], Infinity);
+            case isString(arg): 
+            case isNumber(arg): 
+            case isBoolean(arg): 
+            case isArray(arg): 
+                array = [arg].flat(Infinity);
                 break;
         }
         return execute(this, array);
@@ -326,9 +333,9 @@ class Select {
      */
     from(table) {
         switch(true) {
-            case _.isBoolean(table): 
-            case _.isNumber(table): 
-            case _.isString(table): 
+            case isBoolean(table): 
+            case isNumber(table): 
+            case isString(table): 
                 this._query._table = String(table);
                 this._query._query += ' FROM ' + escapeIdentifiers(this._query._table);
                 break;
@@ -357,7 +364,7 @@ class Where {
      */
     attr(col) {
         switch(true) {
-            case _.isString(col): 
+            case isString(col): 
                 this._query._query += escapeIdentifiers(col);
                 break;
             default: 
@@ -385,13 +392,13 @@ class Statement {
     eq(val) {
         let value = '?';
         switch(true) {
-            case _.isUndefined(val):
+            case isUndefined(val):
                 break;
-            case _.isNumber(val): 
-            case _.isBoolean(val): 
+            case isNumber(val): 
+            case isBoolean(val): 
                 value = val;
                 break;
-            case _.isString(val): 
+            case isString(val): 
                 value = connection.escape(String(val));
                 break;
             default: 
@@ -419,10 +426,10 @@ class Statement {
     gt(val, equal) {
         let value = '?';
         switch(true) {
-            case _.isUndefined(val):
+            case isUndefined(val):
                 break;
-            case _.isString(val) && !Number.isNaN(val): 
-            case _.isNumber(val): 
+            case isString(val) && !Number.isNaN(val): 
+            case isNumber(val): 
                 value = connection.escape(val);
                 break;
             default: 
@@ -450,10 +457,10 @@ class Statement {
     lt(val, equal) {
         let value = '?';
         switch(true) {
-            case _.isUndefined(val):
+            case isUndefined(val):
                 break;
-            case _.isString(val) && !Number.isNaN(val): 
-            case _.isNumber(val): 
+            case isString(val) && !Number.isNaN(val): 
+            case isNumber(val): 
                 value = connection.escape(val);
                 break;
             default: 
@@ -480,11 +487,11 @@ class Statement {
     like(val) {
         let value = '?';
         switch(true) {
-            case _.isUndefined(val):
+            case isUndefined(val):
                 break;
-            case _.isNumber(val): 
-            case _.isBoolean(val): 
-            case _.isString(val): 
+            case isNumber(val): 
+            case isBoolean(val): 
+            case isString(val): 
                 value = connection.escape(String(val));
                 break;
             default: 
@@ -516,10 +523,10 @@ class Insert {
     cols(columns) {
         let cols = [];
         switch(true) {
-            case _.isString(columns): 
+            case isString(columns): 
                 cols = columns.split(',');
                 break;
-            case _.isArray(columns): 
+            case isArray(columns): 
                 cols = columns;
                 break;
             default: 
@@ -538,7 +545,7 @@ class Insert {
     values(...columnValues) {
         const rows = columnValues.length
             ? columnValues.map(row => {
-                if(!_.isArray(row))
+                if(!isArray(row))
                     throwErrorWrongArgs();
                 return row.map(value => connection.escape(value));
             })
@@ -554,7 +561,7 @@ class Insert {
 //////////////////////////////////////////////////////
 // No value gives a `?` placeholder; any other value is escaped.
 function setValue(val) {
-    return _.isUndefined(val) ? '?' : connection.escape(val);
+    return isUndefined(val) ? '?' : connection.escape(val);
 }
 //////////////////////////////////////////////////////
 class Update {
@@ -584,7 +591,7 @@ class Update {
 function setPairs(col, val) {
     let columns = [];
     switch(true) {
-        case _.isString(col):
+        case isString(col):
             columns = [
                 {
                     column: col, 
@@ -592,7 +599,7 @@ function setPairs(col, val) {
                 }
             ]; 
             break;
-        case _.isObject(col): 
+        case isObject(col): 
             for(let column in col) {
                 columns.push({
                     column, 
@@ -627,9 +634,9 @@ class Delete {
      */
     from(table) {
         switch(true) {
-            case _.isBoolean(table): 
-            case _.isNumber(table): 
-            case _.isString(table): 
+            case isBoolean(table): 
+            case isNumber(table): 
+            case isString(table): 
                 this._query._table = String(table);
                 this._query._query += escapeIdentifiers(this._query._table);
                 break;
