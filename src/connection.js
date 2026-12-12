@@ -16,6 +16,20 @@ export function connect(connectionConfig, options = {}) {
         : connection.createConnection(connectionConfig);
 }
 
+/**
+ *  Ends the connection or the pool, and forgets it.
+ *  @returns {Promise<void>} Resolves once ended, at once when not connected.
+ */
+export function close() {
+    const sql = My.SQL;
+    My.SQL = null;
+    return new Promise((resolve, reject) => {
+        if(!sql)
+            return resolve();
+        sql.end(error => error ? reject(error) : resolve());
+    });
+}
+
 export function query(...args) {
     return My.SQL.query(...args);
 }

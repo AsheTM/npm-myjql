@@ -18,6 +18,10 @@ function fakeConnection(respond, options = {}) {
             }
             calls.push({ sql, args });
             setImmediate(() => respond(sql, args, callback));
+        },
+        end(callback) {
+            calls.ended = true;
+            setImmediate(() => callback(options.endError || null));
         }
     });
     myjql.connect({}, options);
@@ -90,6 +94,7 @@ test('exec rejects with the MySQL error of the count', async () => {
 test('connect is a named export and stays the default export', () => {
     assert.equal(typeof myjql.connect, 'function');
     assert.equal(myjql.default, myjql.connect);
+    assert.equal(typeof myjql.close, 'function');
 });
 
 test('exec does not write to the console', async (t) => {
@@ -195,4 +200,17 @@ test('connect with pool: true uses a pool', async () => {
     const calls = fakeConnection((sql, args, callback) => callback(null, [{ __count__: 1 }]), { pool: true });
     await Query.select('*').from('t').exec();
     assert.equal(calls[0].sql, 'SELECT * FROM `t`');
+});
+
+test('close ends the connection, and resolves when not connected', async () => {
+    const calls = fakeConnection(() => {});
+    await myjql.close();
+    assert.equal(calls.ended, true);
+    await myjql.close();
+});
+
+test('close rejects with the error of end()', async () => {
+    const error = new Error('end failed');
+    fakeConnection(() => {}, { endError: error });
+    await assert.rejects(myjql.close(), error);
 });
