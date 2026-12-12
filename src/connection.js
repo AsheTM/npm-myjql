@@ -1,16 +1,19 @@
 import connection from 'mysql';
 
 export var My = Object.seal({
-    SQL: null
+    SQL:    null,
+    count:  true
 });
 
 /**
  *  Connects to MySQL, with one connection or a pool.
  *  @param {Object} connectionConfig The options of `mysql.createConnection`, or of `mysql.createPool` with `pool`.
- *  @param {{pool?: boolean}} [options] `pool: true` creates a pool instead of one connection.
+ *  @param {{pool?: boolean, count?: boolean}} [options] `pool: true` creates a pool instead of one connection.
+ *  `count: false` skips the COUNT query of every `exec()`.
  *  @returns {Object} The `mysql` connection or pool.
  */
 export function connect(connectionConfig, options = {}) {
+    My.count = options.count !== false;
     return My.SQL = options.pool
         ? connection.createPool(connectionConfig)
         : connection.createConnection(connectionConfig);
@@ -31,5 +34,7 @@ export function close() {
 }
 
 export function query(...args) {
+    if(!My.SQL)
+        throw new Error('myjql: call connect() first');
     return My.SQL.query(...args);
 }

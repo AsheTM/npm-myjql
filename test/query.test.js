@@ -214,3 +214,32 @@ test('close rejects with the error of end()', async () => {
     fakeConnection(() => {}, { endError: error });
     await assert.rejects(myjql.close(), error);
 });
+
+test('exec with count: false runs only the query', async () => {
+    const calls = fakeConnection((sql, args, callback) => callback(null, [{ id: 1 }]));
+    const result = await Query.select('*').from('t').exec([], { count: false });
+    assert.equal(calls.length, 1);
+    assert.equal(result.__count__, null);
+    assert.equal(result.__length__, 1);
+});
+
+test('connect with count: false skips the count, exec can force it', async () => {
+    const calls = fakeConnection((sql, args, callback) => callback(null, [{ __count__: 3 }]), { count: false });
+    assert.equal((await Query.select('*').from('t').exec()).__count__, null);
+    assert.equal((await Query.select('*').from('t').exec([], { count: true })).__count__, 3);
+    assert.equal(calls.length, 3);
+});
+
+test('insert, update and delete do not count', async () => {
+    const calls = fakeConnection((sql, args, callback) => callback(null, { affectedRows: 1 }));
+    const result = await Query.update('t').set('a', 1).exec();
+    assert.equal(calls.length, 1);
+    assert.equal(result.__count__, null);
+    assert.equal(result.__length__, null);
+});
+
+test('exec without a connection rejects with a clear error', async () => {
+    fakeConnection(() => {});
+    await myjql.close();
+    await assert.rejects(Query.select('*').from('t').exec(), /myjql: call connect\(\) first/);
+});
