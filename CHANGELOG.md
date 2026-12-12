@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file. The format foll
 - `connect(config, { pool: true })` creates a pool with `mysql.createPool` (#58).
 - `close()` ends the connection or the pool and returns a Promise (#59).
 - `connect(config, { count: false })` and `exec(values, { count: false })` skip the COUNT query; `__count__` is then `null` (#60).
+- README sections for the pool, `close()` and the count option; keyword `pool` (#61).
 
 ### Changed
 
