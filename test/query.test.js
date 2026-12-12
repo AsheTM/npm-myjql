@@ -5,11 +5,12 @@ const myjql = require('..');
 
 const { Query } = myjql;
 
-// Replaces mysql.createConnection with a fake whose query() answers from `respond`.
-function fakeConnection(respond) {
+// Replaces mysql.createConnection (or createPool) with a fake whose query() answers from `respond`.
+function fakeConnection(respond, options = {}) {
     const calls = [];
-    const original = mysql.createConnection;
-    mysql.createConnection = () => ({
+    const factory = options.pool ? 'createPool' : 'createConnection';
+    const original = mysql[factory];
+    mysql[factory] = () => ({
         query(sql, args, callback) {
             if (typeof args === 'function') {
                 callback = args;
@@ -19,8 +20,8 @@ function fakeConnection(respond) {
             setImmediate(() => respond(sql, args, callback));
         }
     });
-    myjql.connect({});
-    mysql.createConnection = original;
+    myjql.connect({}, options);
+    mysql[factory] = original;
     return calls;
 }
 
@@ -188,4 +189,10 @@ test('set can be chained on an UPDATE query', () => {
         "UPDATE `t` SET `a` = 1, `b` = 'x', `c` = 0, `d` = ? WHERE `id` = 1");
     assert.throws(() => Query.select('*').from('t').set('a', 1));
     assert.throws(() => Query.update('t').set('a', 1).where().attr('id').eq(1).set('b', 2));
+});
+
+test('connect with pool: true uses a pool', async () => {
+    const calls = fakeConnection((sql, args, callback) => callback(null, [{ __count__: 1 }]), { pool: true });
+    await Query.select('*').from('t').exec();
+    assert.equal(calls[0].sql, 'SELECT * FROM `t`');
 });

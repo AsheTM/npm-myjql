@@ -5,12 +5,15 @@ export var My = Object.seal({
 });
 
 /**
- *  Connects to MySQL. The options are those of `mysql.createConnection`.
- *  @param {Object} connectionConfig The connection options.
- *  @returns {Object} The `mysql` connection.
+ *  Connects to MySQL, with one connection or a pool.
+ *  @param {Object} connectionConfig The options of `mysql.createConnection`, or of `mysql.createPool` with `pool`.
+ *  @param {{pool?: boolean}} [options] `pool: true` creates a pool instead of one connection.
+ *  @returns {Object} The `mysql` connection or pool.
  */
-export function connect(connectionConfig) {
-    return My.SQL = connection.createConnection(connectionConfig)
+export function connect(connectionConfig, options = {}) {
+    return My.SQL = options.pool
+        ? connection.createPool(connectionConfig)
+        : connection.createConnection(connectionConfig);
 }
 
 export function query(...args) {
