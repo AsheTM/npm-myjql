@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Added
 
 - `connect(config, { pool: true })` creates a pool with `mysql.createPool` (#58).
+- `close()` ends the connection or the pool and returns a Promise (#59).
 
 ## [1.2.0] - 2026-12-11
 
