@@ -5,11 +5,12 @@ const myjql = require('..');
 
 const { Query } = myjql;
 
-// Replaces mysql.createConnection with a fake whose query() answers from `respond`.
-function fakeConnection(respond) {
+// Replaces mysql.createConnection (or createPool) with a fake whose query() answers from `respond`.
+function fakeConnection(respond, options = {}) {
     const calls = [];
-    const original = mysql.createConnection;
-    mysql.createConnection = () => ({
+    const factory = options.pool ? 'createPool' : 'createConnection';
+    const original = mysql[factory];
+    mysql[factory] = () => ({
         query(sql, args, callback) {
             if (typeof args === 'function') {
                 callback = args;
@@ -17,10 +18,14 @@ function fakeConnection(respond) {
             }
             calls.push({ sql, args });
             setImmediate(() => respond(sql, args, callback));
+        },
+        end(callback) {
+            calls.ended = true;
+            setImmediate(() => callback(options.endError || null));
         }
     });
-    myjql.connect({});
-    mysql.createConnection = original;
+    myjql.connect({}, options);
+    mysql[factory] = original;
     return calls;
 }
 
@@ -89,6 +94,7 @@ test('exec rejects with the MySQL error of the count', async () => {
 test('connect is a named export and stays the default export', () => {
     assert.equal(typeof myjql.connect, 'function');
     assert.equal(myjql.default, myjql.connect);
+    assert.equal(typeof myjql.close, 'function');
 });
 
 test('exec does not write to the console', async (t) => {
@@ -188,4 +194,52 @@ test('set can be chained on an UPDATE query', () => {
         "UPDATE `t` SET `a` = 1, `b` = 'x', `c` = 0, `d` = ? WHERE `id` = 1");
     assert.throws(() => Query.select('*').from('t').set('a', 1));
     assert.throws(() => Query.update('t').set('a', 1).where().attr('id').eq(1).set('b', 2));
+});
+
+test('connect with pool: true uses a pool', async () => {
+    const calls = fakeConnection((sql, args, callback) => callback(null, [{ __count__: 1 }]), { pool: true });
+    await Query.select('*').from('t').exec();
+    assert.equal(calls[0].sql, 'SELECT * FROM `t`');
+});
+
+test('close ends the connection, and resolves when not connected', async () => {
+    const calls = fakeConnection(() => {});
+    await myjql.close();
+    assert.equal(calls.ended, true);
+    await myjql.close();
+});
+
+test('close rejects with the error of end()', async () => {
+    const error = new Error('end failed');
+    fakeConnection(() => {}, { endError: error });
+    await assert.rejects(myjql.close(), error);
+});
+
+test('exec with count: false runs only the query', async () => {
+    const calls = fakeConnection((sql, args, callback) => callback(null, [{ id: 1 }]));
+    const result = await Query.select('*').from('t').exec([], { count: false });
+    assert.equal(calls.length, 1);
+    assert.equal(result.__count__, null);
+    assert.equal(result.__length__, 1);
+});
+
+test('connect with count: false skips the count, exec can force it', async () => {
+    const calls = fakeConnection((sql, args, callback) => callback(null, [{ __count__: 3 }]), { count: false });
+    assert.equal((await Query.select('*').from('t').exec()).__count__, null);
+    assert.equal((await Query.select('*').from('t').exec([], { count: true })).__count__, 3);
+    assert.equal(calls.length, 3);
+});
+
+test('insert, update and delete do not count', async () => {
+    const calls = fakeConnection((sql, args, callback) => callback(null, { affectedRows: 1 }));
+    const result = await Query.update('t').set('a', 1).exec();
+    assert.equal(calls.length, 1);
+    assert.equal(result.__count__, null);
+    assert.equal(result.__length__, null);
+});
+
+test('exec without a connection rejects with a clear error', async () => {
+    fakeConnection(() => {});
+    await myjql.close();
+    await assert.rejects(Query.select('*').from('t').exec(), /myjql: call connect\(\) first/);
 });

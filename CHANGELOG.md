@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `connect(config, { pool: true })` creates a pool with `mysql.createPool` (#58).
+- `close()` ends the connection or the pool and returns a Promise (#59).
+- `connect(config, { count: false })` and `exec(values, { count: false })` skip the COUNT query; `__count__` is then `null` (#60).
+- README sections for the pool, `close()` and the count option; keyword `pool` (#61).
+
+### Changed
+
+- Only SELECT runs the COUNT query: for INSERT, UPDATE, DELETE and `Query.of()`, `__count__` and `__length__` are `null` (#60).
+
+### Fixed
+
+- `exec()` without a connection rejects with `myjql: call connect() first` instead of a `TypeError` (#60).
+- `Query.of(sql).exec()` no longer fails on a COUNT query without a table (#60).
+
 ## [1.2.0] - 2026-12-11
 
 ### Removed
