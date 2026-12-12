@@ -197,11 +197,12 @@ export class Query {
     }
 
     /**
-     *  Runs the query, then counts the rows of the table.
+     *  Runs the query, then, for a SELECT, counts the rows of the table.
      *  @param {string|number|boolean|Array<*>} [arg] The values of the `?` placeholders, in order.
-     *  @returns {Promise<{data: Array<Object>, __length__: number, __count__: number, __page__: number, __size__: ?number, __sort__: string}>}
+     *  @param {{count?: boolean}} [options] `count: false` skips the COUNT query; `true` forces it. Only SELECT counts.
+     *  @returns {Promise<{data: Array<Object>, __length__: ?number, __count__: ?number, __page__: number, __size__: ?number, __sort__: string}>}
      */
-    exec(arg) {
+    exec(arg, options) {
         let array = [];
         switch(true) {
             case isString(arg): 
@@ -211,7 +212,7 @@ export class Query {
                 array = [arg].flat(Infinity);
                 break;
         }
-        return execute(this, array);
+        return execute(this, array, options);
     }
 
     /**
