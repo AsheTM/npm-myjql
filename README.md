@@ -43,6 +43,16 @@ myjql.connect({    // Return object same as `createConnection`
         "password"  :   "root", 
         "database"  :   "randomDB"
     });
+
+// Or a pool, for a server with many requests at once
+myjql.connect({ host: 'localhost', user: 'root', password: 'root', database: 'randomDB', connectionLimit: 10 },
+    { pool: true });
+
+// Skip the extra COUNT query of every exec()
+myjql.connect(config, { count: false });
+
+// When the app stops
+await myjql.close();
 ...
 ```
 
@@ -182,7 +192,8 @@ API reference
 
 | Method | Description |
 |---|---|
-| `connect(config)` | Connects with `mysql.createConnection(config)` and returns the connection. Also the default export. |
+| `connect(config, options?)` | Connects with `mysql.createConnection(config)`, or `mysql.createPool(config)` with `{ pool: true }`, and returns it. `{ count: false }` skips the COUNT query of every `exec()`. Also the default export. |
+| `close()` | Ends the connection or the pool. Returns a `Promise`. |
 
 ### Starting a query
 
@@ -214,7 +225,7 @@ API reference
 | `.sort(col, order = 'ASC')` | `Query` | `order`: `'ASC'`, `'DESC'` or `{ sort }`. Anything else throws. |
 | `.sortAsc(col)` / `.sortDesc(col)` | `Query` | `col`: a string or an array. |
 | `.toString()` | `string` | The SQL. |
-| `.exec(values?)` | `Promise` | Runs the query. `values` fill the `?` placeholders in order. |
+| `.exec(values?, options?)` | `Promise` | Runs the query. `values` fill the `?` placeholders in order. `{ count: false }` skips the COUNT query; `{ count: true }` forces it. |
 
 ### Conditions
 
@@ -232,8 +243,8 @@ API reference
 | Field | Description |
 |---|---|
 | `data` | What MySQL returned: the rows for SELECT, a result object for INSERT, UPDATE and DELETE. |
-| `__length__` | The number of rows in `data` (SELECT only). |
-| `__count__` | The number of rows in the whole table, without the WHERE clause. |
+| `__length__` | The number of rows in `data`. `null` for other queries than SELECT. |
+| `__count__` | The number of rows in the whole table, without the WHERE clause. `null` with `count: false`, and for other queries than SELECT. |
 | `__page__` | The page from `limit()`, starting at 0. `0` without `limit()`. |
 | `__size__` | The page size from `limit()`, or `null`. |
 | `__sort__` | The sort order: `'ASC'` or `'DESC'`. |

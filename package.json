@@ -37,6 +37,7 @@
     "crud",
     "promise",
     "database",
+    "pool",
     "escape",
     "sql-injection"
   ],
