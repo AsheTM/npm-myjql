@@ -91,10 +91,17 @@ test('exec rejects with the MySQL error of the count', async () => {
     await assert.rejects(Query.select('*').from('t').exec(), error);
 });
 
-test('connect is a named export and stays the default export', () => {
+test('connect is a named export; the default export warns once and connects', (t) => {
     assert.equal(typeof myjql.connect, 'function');
-    assert.equal(myjql.default, myjql.connect);
     assert.equal(typeof myjql.close, 'function');
+    const warn = t.mock.method(process, 'emitWarning', () => {});
+    const original = mysql.createConnection;
+    mysql.createConnection = () => ({ end: () => {} });
+    myjql.default({});
+    myjql.default({});
+    mysql.createConnection = original;
+    assert.equal(warn.mock.callCount(), 1);
+    assert.deepEqual(warn.mock.calls[0].arguments.slice(1), ['DeprecationWarning', 'MYJQL_DEP001']);
 });
 
 test('exec does not write to the console', async (t) => {

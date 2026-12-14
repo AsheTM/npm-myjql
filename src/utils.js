@@ -52,3 +52,12 @@ export function setPairs(col, val) {
     }
     return columns.map(item => `${ escapeIdentifiers(item.column) } = ${ item.value }`).join(', ');
 }
+
+// Emits a DeprecationWarning once per code and per process.
+const warned = new Set();
+export function deprecate(code, message) {
+    if(warned.has(code)) 
+        return;
+    warned.add(code);
+    process.emitWarning(message, 'DeprecationWarning', code);
+}
