@@ -4,7 +4,7 @@ import { Insert } from './insert.js';
 import { Select } from './select.js';
 import { execute } from './statement.js';
 import { Update } from './update.js';
-import { escapeIdentifiers, isArray, isBoolean, isNumber, isObject, isString, setPairs, throwErrorWrongArgs } from './utils.js';
+import { deprecate, escapeIdentifiers, isArray, isBoolean, isNumber, isObject, isString, setPairs, throwErrorWrongArgs } from './utils.js';
 import { Where } from './where.js';
 
 export class Query {
@@ -133,11 +133,13 @@ export class Query {
 
     /**
      *  Adds a LIMIT clause. Pages start at 1.
-     *  @param {number|{page: number, size: number}} [arg1] The page size, or an object with the page and the size.
-     *  @param {number} [arg2] The page, when `arg1` is the size.
+     *  @param {number|{page: number, size: number}} [arg1] An object with the page and the size. A number (the size) is deprecated.
+     *  @param {number} [arg2] Deprecated: the page, when `arg1` is the size.
      *  @returns {Query}
      */
     limit(arg1 = { page: 1, size: null }, arg2) {
+        if(!isObject(arg1) || arg2 !== undefined) 
+            deprecate('MYJQL_DEP002', 'myjql: limit(size, page) is deprecated, use limit({ page, size })');
         this._size = +arg1.size || Number(arg1) || +this._size;
         this._page = (Number(arg2) || +arg1.page || +this._page) - 1;
         switch(true) {
