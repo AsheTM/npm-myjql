@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Added
 
 - The `exec()` result has `length`, `count`, `page`, `size` and `sort` fields (#66).
+- README: examples with the named exports and the new fields, and a Deprecated section (#67).
 
 ### Deprecated
 
