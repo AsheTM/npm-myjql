@@ -68,13 +68,14 @@ test('exec sends the SQL and resolves with the rows and the count', async () => 
         callback(null, sql.startsWith('SELECT COUNT') ? [{ __count__: 5 }] : [{ id: 1 }]));
     const result = await Query.select('*').from('t').exec();
     assert.deepEqual(calls[0], { sql: 'SELECT * FROM `t`', args: [] });
-    assert.deepEqual(result, {
+    const { data, length, count, page, size, sort } = result;
+    assert.deepEqual({ data, length, count, page, size, sort }, {
         data: [{ id: 1 }],
-        __length__: 1,
-        __count__: 5,
-        __page__: 0,
-        __size__: null,
-        __sort__: 'ASC'
+        length: 1,
+        count: 5,
+        page: 0,
+        size: null,
+        sort: 'ASC'
     });
 });
 
@@ -226,14 +227,14 @@ test('exec with count: false runs only the query', async () => {
     const calls = fakeConnection((sql, args, callback) => callback(null, [{ id: 1 }]));
     const result = await Query.select('*').from('t').exec([], { count: false });
     assert.equal(calls.length, 1);
-    assert.equal(result.__count__, null);
-    assert.equal(result.__length__, 1);
+    assert.equal(result.count, null);
+    assert.equal(result.length, 1);
 });
 
 test('connect with count: false skips the count, exec can force it', async () => {
     const calls = fakeConnection((sql, args, callback) => callback(null, [{ __count__: 3 }]), { count: false });
-    assert.equal((await Query.select('*').from('t').exec()).__count__, null);
-    assert.equal((await Query.select('*').from('t').exec([], { count: true })).__count__, 3);
+    assert.equal((await Query.select('*').from('t').exec()).count, null);
+    assert.equal((await Query.select('*').from('t').exec([], { count: true })).count, 3);
     assert.equal(calls.length, 3);
 });
 
@@ -241,8 +242,8 @@ test('insert, update and delete do not count', async () => {
     const calls = fakeConnection((sql, args, callback) => callback(null, { affectedRows: 1 }));
     const result = await Query.update('t').set('a', 1).exec();
     assert.equal(calls.length, 1);
-    assert.equal(result.__count__, null);
-    assert.equal(result.__length__, null);
+    assert.equal(result.count, null);
+    assert.equal(result.length, null);
 });
 
 test('exec without a connection rejects with a clear error', async () => {
@@ -259,4 +260,17 @@ test('limit(size, page) warns once, limit({ page, size }) does not', (t) => {
     Query.select('*').from('t').limit(5);
     assert.equal(warn.mock.callCount(), 1);
     assert.equal(warn.mock.calls[0].arguments[2], 'MYJQL_DEP002');
+});
+
+test('the __x__ result fields stay enumerable and warn once', async (t) => {
+    fakeConnection((sql, args, callback) =>
+        callback(null, sql.startsWith('SELECT COUNT') ? [{ __count__: 5 }] : [{ id: 1 }]));
+    const result = await Query.select('*').from('t').exec();
+    const warn = t.mock.method(process, 'emitWarning', () => {});
+    assert.deepEqual(
+        [result.__length__, result.__count__, result.__page__, result.__size__, result.__sort__],
+        [1, 5, 0, null, 'ASC']);
+    assert.ok(Object.keys(result).includes('__count__'));
+    assert.equal(warn.mock.callCount(), 1);
+    assert.equal(warn.mock.calls[0].arguments[2], 'MYJQL_DEP003');
 });

@@ -1,6 +1,6 @@
 import { My, query } from './connection.js';
 import { ALIAS } from './constants.js';
-import { escapeIdentifiers } from './utils.js';
+import { deprecate, escapeIdentifiers } from './utils.js';
 
 export function count(table) {
     return new Promise((resolve, reject) => {
@@ -19,14 +19,27 @@ export function execute(statement, args, options = {}) {
         query(statement._query, args, (error, result, fields) => {
             if(error) 
                 return reject(error);
-            (withCount ? count(statement._table) : Promise.resolve(null)).then(total => resolve({
-                data:           result, 
-                [ALIAS.LENGTH]: select ? result.length : null, 
-                [ALIAS.COUNT]:  total, 
-                [ALIAS.PAGE]:   statement._page, 
-                [ALIAS.SIZE]:   statement._size, 
-                [ALIAS.SORT]:   statement._sort
-            }), reject);
+            (withCount ? count(statement._table) : Promise.resolve(null)).then(total => resolve(withAliases({
+                data:   result, 
+                length: select ? result.length : null, 
+                count:  total, 
+                page:   statement._page, 
+                size:   statement._size, 
+                sort:   statement._sort
+            })), reject);
         });
     });
+}
+
+// Adds the deprecated `__x__` fields as enumerable getters that warn once.
+function withAliases(result) {
+    for(const key of ['length', 'count', 'page', 'size', 'sort']) 
+        Object.defineProperty(result, ALIAS[key.toUpperCase()], {
+            enumerable: true, 
+            get() {
+                deprecate('MYJQL_DEP003', `myjql: the ${ ALIAS[key.toUpperCase()] } result field is deprecated, use ${ key }`);
+                return result[key];
+            }
+        });
+    return result;
 }
