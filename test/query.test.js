@@ -48,7 +48,7 @@ test('where with gt, gte, lt and lte', () => {
 });
 
 test('limit with size and page', () => {
-    assert.equal(String(Query.select('*').from('t').limit(2, 10)), 'SELECT * FROM `t` LIMIT 18,2');
+    assert.equal(String(Query.select('*').from('t').limit({ page: 10, size: 2 })), 'SELECT * FROM `t` LIMIT 18,2');
 });
 
 test('sort ascending', () => {
@@ -249,4 +249,14 @@ test('exec without a connection rejects with a clear error', async () => {
     fakeConnection(() => {});
     await myjql.close();
     await assert.rejects(Query.select('*').from('t').exec(), /myjql: call connect\(\) first/);
+});
+
+test('limit(size, page) warns once, limit({ page, size }) does not', (t) => {
+    const warn = t.mock.method(process, 'emitWarning', () => {});
+    assert.equal(String(Query.select('*').from('t').limit({ page: 2, size: 5 })), 'SELECT * FROM `t` LIMIT 5,5');
+    assert.equal(warn.mock.callCount(), 0);
+    Query.select('*').from('t').limit(5, 2);
+    Query.select('*').from('t').limit(5);
+    assert.equal(warn.mock.callCount(), 1);
+    assert.equal(warn.mock.calls[0].arguments[2], 'MYJQL_DEP002');
 });
