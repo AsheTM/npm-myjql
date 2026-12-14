@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Deprecated
+
+- The default export: use `import { connect } from 'myjql'`. It warns once with `MYJQL_DEP001` and is removed in v2.0.0 (#64).
+
 ## [1.3.0] - 2026-12-12
 
 ### Added
