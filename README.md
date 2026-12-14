@@ -24,7 +24,8 @@ Usage
 
 ```javascript
 ...
-const myjql = require('myjql');
+const { connect, close, Query } = require('myjql');
+// or: import { connect, close, Query } from 'myjql';
 ...
 ```
 
@@ -34,7 +35,7 @@ const myjql = require('myjql');
 
 ```javascript
 ...
-myjql.connect({    // Return object same as `createConnection` 
+connect({          // Return object same as `createConnection` 
                     // of the module `mysql`
                     // You can work with as you are working `mysql`
                     // Same as `createConnection`
@@ -45,14 +46,14 @@ myjql.connect({    // Return object same as `createConnection`
     });
 
 // Or a pool, for a server with many requests at once
-myjql.connect({ host: 'localhost', user: 'root', password: 'root', database: 'randomDB', connectionLimit: 10 },
+connect({ host: 'localhost', user: 'root', password: 'root', database: 'randomDB', connectionLimit: 10 },
     { pool: true });
 
 // Skip the extra COUNT query of every exec()
-myjql.connect(config, { count: false });
+connect(config, { count: false });
 
 // When the app stops
-await myjql.close();
+await close();
 ...
 ```
 
@@ -62,7 +63,7 @@ await myjql.close();
 
 ```javascript
 ...
-let selectFromQuery = myjql.Query
+let selectFromQuery = Query
     .select('colA, colB')       // String of cols with `,` between each col
  // .select(['colA', 'colB'])   // Or an Array that contains different cols
     .from('tableA')             // Table as string (Only string is supported)
@@ -98,7 +99,7 @@ let selectFromQuery = myjql.Query
 
 ```javascript
 ...
-let insertIntoQuery = myjql.Query
+let insertIntoQuery = Query
     .insert('tableA')                   // Table as string (Only string is supported)
         .cols('colA, colB, colC')       // String of cols with `,` between each col
 //      .cols(['colA', 'colB', 'colC']) // Or an Array that contains different cols
@@ -118,7 +119,7 @@ let insertIntoQuery = myjql.Query
 
 ```javascript
 ...
-let updateQuery = myjql.Query
+let updateQuery = Query
     .update('tableA')                           // Table as string (Only string is supported)
         .set('onlyOneColName', 'theNewValue')   // Set the col and its value
                                                 // Without a 2nd arg, the value is '?'
@@ -142,14 +143,14 @@ let updateQuery = myjql.Query
 
 ```javascript
 ...
-let deleteFromQuery = myjql.Query
+let deleteFromQuery = Query
     .delete('tableName')                        // Table as string (Only string is supported)
     .where()
         .attr('idColumn')
             .eq(20)
     .exec();
 // Or
-deleteFromQuery = myjql.Query
+deleteFromQuery = Query
     .delete()
         .from('tableName')
     .where()
@@ -166,7 +167,7 @@ deleteFromQuery = myjql.Query
 ```javascript
 ...
 // If you want to get the query string
-let query = myjql.Query
+let query = Query
     .select("*")
         .from("tableName");
 query.toString();   // 'SELECT * FROM `tableName`'
@@ -180,7 +181,7 @@ query.toString();   // 'SELECT * FROM `tableName`'
 ```javascript
 ...
 // If you have your own query string
-let ownQuery = myjql.Query.of("...");
+let ownQuery = Query.of("...");
 ```
 
 
@@ -192,7 +193,7 @@ API reference
 
 | Method | Description |
 |---|---|
-| `connect(config, options?)` | Connects with `mysql.createConnection(config)`, or `mysql.createPool(config)` with `{ pool: true }`, and returns it. `{ count: false }` skips the COUNT query of every `exec()`. Also the default export. |
+| `connect(config, options?)` | Connects with `mysql.createConnection(config)`, or `mysql.createPool(config)` with `{ pool: true }`, and returns it. `{ count: false }` skips the COUNT query of every `exec()`. |
 | `close()` | Ends the connection or the pool. Returns a `Promise`. |
 
 ### Starting a query
@@ -221,7 +222,7 @@ API reference
 |---|---|---|
 | `.where()` | `Where` | Starts the WHERE clause. |
 | `.and()` | `Where` | Adds `AND`. |
-| `.limit(size, page)` / `.limit({ size, page })` | `Query` | Pages start at 1. |
+| `.limit({ page, size })` | `Query` | Pages start at 1. |
 | `.sort(col, order = 'ASC')` | `Query` | `order`: `'ASC'`, `'DESC'` or `{ sort }`. Anything else throws. |
 | `.sortAsc(col)` / `.sortDesc(col)` | `Query` | `col`: a string or an array. |
 | `.toString()` | `string` | The SQL. |
@@ -243,13 +244,23 @@ API reference
 | Field | Description |
 |---|---|
 | `data` | What MySQL returned: the rows for SELECT, a result object for INSERT, UPDATE and DELETE. |
-| `__length__` | The number of rows in `data`. `null` for other queries than SELECT. |
-| `__count__` | The number of rows in the whole table, without the WHERE clause. `null` with `count: false`, and for other queries than SELECT. |
-| `__page__` | The page from `limit()`, starting at 0. `0` without `limit()`. |
-| `__size__` | The page size from `limit()`, or `null`. |
-| `__sort__` | The sort order: `'ASC'` or `'DESC'`. |
+| `length` | The number of rows in `data`. `null` for other queries than SELECT. |
+| `count` | The number of rows in the whole table, without the WHERE clause. `null` with `count: false`, and for other queries than SELECT. |
+| `page` | The page from `limit()`, starting at 0. `0` without `limit()`. |
+| `size` | The page size from `limit()`, or `null`. |
+| `sort` | The sort order: `'ASC'` or `'DESC'`. |
 
 The promise rejects with the MySQL error.
+
+### Deprecated
+
+These still work in 1.x. Each warns once with a `DeprecationWarning`, and v2.0.0 removes them.
+
+| Deprecated | Use | Code |
+|---|---|---|
+| The default export: `import connect from 'myjql'` | `import { connect } from 'myjql'` | `MYJQL_DEP001` |
+| `.limit(size, page)` | `.limit({ page, size })` | `MYJQL_DEP002` |
+| The `__length__`, `__count__`, `__page__`, `__size__` and `__sort__` result fields | `length`, `count`, `page`, `size` and `sort` | `MYJQL_DEP003` |
 
 
 
