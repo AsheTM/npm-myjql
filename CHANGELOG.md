@@ -4,10 +4,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- The `exec()` result has `length`, `count`, `page`, `size` and `sort` fields (#66).
+
 ### Deprecated
 
 - The default export: use `import { connect } from 'myjql'`. It warns once with `MYJQL_DEP001` and is removed in v2.0.0 (#64).
 - `limit(size, page)`: use `limit({ page, size })`. It warns once with `MYJQL_DEP002` and is removed in v2.0.0 (#65).
+- The `__length__`, `__count__`, `__page__`, `__size__` and `__sort__` result fields: use the fields without underscores. They warn once with `MYJQL_DEP003` and are removed in v2.0.0 (#66).
 
 ## [1.3.0] - 2026-12-12
 
