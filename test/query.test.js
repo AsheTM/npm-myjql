@@ -274,3 +274,34 @@ test('the __x__ result fields stay enumerable and warn once', async (t) => {
     assert.equal(warn.mock.callCount(), 1);
     assert.equal(warn.mock.calls[0].arguments[2], 'MYJQL_DEP003');
 });
+
+test('toSQL binds the values as placeholders', () => {
+    const query = Query.select('*').from('t').where().attr('a').eq('x').and().attr('b').gt(2);
+    assert.deepEqual(query.toSQL(), { sql: 'SELECT * FROM `t` WHERE `a` = ? AND `b` > ?', values: ['x', 2] });
+    assert.equal(String(query), "SELECT * FROM `t` WHERE `a` = 'x' AND `b` > 2");
+});
+
+test('toSQL fills the empty placeholders in order, then adds the extra values', () => {
+    const query = Query.select('*').from('t').where().attr('a').eq().and().attr('b').eq(1).and().attr('c').like();
+    assert.deepEqual(query.toSQL(['x', '%y']).values, ['x', 1, '%y']);
+    assert.equal(String(query), 'SELECT * FROM `t` WHERE `a` = ? AND `b` = 1 AND `c` LIKE ?');
+    assert.deepEqual(Query.of('SELECT ? + ?').toSQL([1, 2]), { sql: 'SELECT ? + ?', values: [1, 2] });
+});
+
+test('insert, update and set bind their values', () => {
+    assert.deepEqual(Query.insert('t').cols('a, b').values([1, 'x']).toSQL(),
+        { sql: 'INSERT INTO `t` (`a`, `b`) VALUES (?, ?)', values: [1, 'x'] });
+    assert.deepEqual(Query.update('t').set('a', 1).set({ b: 'x' }).where().attr('id').eq(3).toSQL(),
+        { sql: 'UPDATE `t` SET `a` = ?, `b` = ? WHERE `id` = ?', values: [1, 'x', 3] });
+});
+
+test('LIMIT goes last, even before sort()', () => {
+    assert.equal(String(Query.select('*').from('t').limit({ page: 1, size: 5 }).sortDesc('a')),
+        'SELECT * FROM `t` ORDER BY `a` DESC LIMIT 0,5');
+});
+
+test('exec sends the SQL with placeholders and the values', async () => {
+    const calls = fakeConnection((sql, args, callback) => callback(null, []), { count: false });
+    await Query.select('*').from('t').where().attr('a').eq('x').and().attr('b').eq().exec([2]);
+    assert.deepEqual(calls[0], { sql: 'SELECT * FROM `t` WHERE `a` = ? AND `b` = ?', args: ['x', 2] });
+});

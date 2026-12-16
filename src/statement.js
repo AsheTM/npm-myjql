@@ -15,8 +15,9 @@ export function count(table) {
 export function execute(statement, args, options = {}) {
     const select = statement._operation === 'SELECT';
     const withCount = select && (options.count === undefined ? My.count : options.count !== false);
+    const { sql, values } = statement.toSQL(args);
     return new Promise((resolve, reject) => {
-        query(statement._query, args, (error, result, fields) => {
+        query(sql, values, (error, result, fields) => {
             if(error) 
                 return reject(error);
             (withCount ? count(statement._table) : Promise.resolve(null)).then(total => resolve(withAliases({
