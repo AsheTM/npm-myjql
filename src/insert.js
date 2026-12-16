@@ -1,5 +1,4 @@
-import connection from 'mysql2';
-import { escapeIdentifiers, isArray, isString, throwErrorWrongArgs } from './utils.js';
+import { bind, escapeIdentifiers, isArray, isString, throwErrorWrongArgs } from './utils.js';
 
 export class Insert {
 
@@ -33,7 +32,7 @@ export class Insert {
     }
 
     /**
-     *  Adds the VALUES rows. Each value is escaped.
+     *  Adds the VALUES rows. Each value is bound to a `?` placeholder.
      *  @param {...Array<*>} columnValues One array per row. Without rows, one `?` per column.
      *  @returns {Query}
      */
@@ -42,9 +41,9 @@ export class Insert {
             ? columnValues.map(row => {
                 if(!isArray(row))
                     throwErrorWrongArgs();
-                return row.map(value => connection.escape(value));
+                return row.map(value => bind(this._query, value));
             })
-            : [this._query._col.map(() => '?')];
+            : [this._query._col.map(() => bind(this._query))];
         this._query._query += 'VALUES ' + rows.map(row => `(${ row.join(', ') })`).join(', ');
         return this._query;
     }

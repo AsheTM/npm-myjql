@@ -4,7 +4,8 @@ import { Insert } from './insert.js';
 import { Select } from './select.js';
 import { execute } from './statement.js';
 import { Update } from './update.js';
-import { deprecate, escapeIdentifiers, isArray, isBoolean, isNumber, isObject, isString, setPairs, throwErrorWrongArgs } from './utils.js';
+import { format } from 'mysql2';
+import { deprecate, escapeIdentifiers, HOLE, isArray, isBoolean, isNumber, isObject, isString, setPairs, throwErrorWrongArgs } from './utils.js';
 import { Where } from './where.js';
 
 export class Query {
@@ -23,6 +24,8 @@ export class Query {
         this._size  = null;         // Number
         this._sort  = ORDER.ASC;    // Order enum
         this._where = null;         // Where instance
+        this._values = [];          // Bound values, HOLE for the ones given to exec()
+        this._limit = '';           // LIMIT clause, added last
     }
 
     /**
@@ -149,7 +152,7 @@ export class Query {
                 this._size = null;
                 break;
             case isNumber(this._size) && isNumber(this._page): 
-                this._query += ` LIMIT ${ this._page * this._size + ',' + this._size }`;
+                this._limit = ` LIMIT ${ this._page * this._size + ',' + this._size }`;
         }
         return this;
     }
@@ -218,6 +221,18 @@ export class Query {
     }
 
     /**
+     *  The SQL with `?` placeholders and the values to bind.
+     *  @param {Array<*>} [args] The values of the placeholders left empty (`eq()` without a value), in order.
+     *  Extra values are added at the end, for the `?` of `Query.of()`.
+     *  @returns {{sql: string, values: Array<*>}}
+     */
+    toSQL(args = []) {
+        let i = 0;
+        const values = this._values.map(value => value === HOLE ? args[i++] : value);
+        return { sql: this._query + this._limit, values: values.concat(args.slice(i)) };
+    }
+
+    /**
      *  Adds more columns to the SET clause of an UPDATE query, before `where()`.
      *  @param {string|Object<string, *>} col The column, or an object of columns and values.
      *  @param {*} [val] The value when `col` is a column. Without it, a `?` placeholder.
@@ -226,15 +241,15 @@ export class Query {
     set(col, val) {
         if(this._operation !== 'UPDATE' || this._where)
             throwErrorWrongArgs();
-        this._query += ', ' + setPairs(col, val);
+        this._query += ', ' + setPairs(this, col, val);
         return this;
     }
 
     /**
-     *  @returns {string} The SQL of the query.
+     *  @returns {string} The SQL with the values escaped inline, for debugging. Empty placeholders stay `?`.
      */
     toString() {
-        return this._query;
+        return format(this._query + this._limit, this._values);
     }
     
 }

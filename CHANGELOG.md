@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `toSQL(values?)` returns `{ sql, values }`: the SQL with `?` placeholders and the values to bind (#72).
+
+### Changed
+
+- **Breaking:** `mysql2` replaces `mysql`; `connect()` returns a mysql2 connection or pool (#71).
+- **Breaking:** values given to `eq()`, `like()`, `gt()`, `set()`, `values()` and the others are sent as bound `?` values, not as escaped SQL text. `toString()` still shows them inline (#72).
+- `LIMIT` is always added last, so `limit()` can come before `sort()` (#72).
+
 ## [1.4.0] - 2026-12-14
 
 ### Added
