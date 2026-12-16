@@ -1,10 +1,11 @@
 import { My, query } from './connection.js';
 import { ALIAS } from './constants.js';
-import { deprecate, escapeIdentifiers } from './utils.js';
+import { deprecate } from './utils.js';
 
-export function count(table) {
+// Counts the rows that match the query, without its LIMIT.
+export function count(statement, values) {
     return new Promise((resolve, reject) => {
-        query(`SELECT COUNT(*) as ${ ALIAS.COUNT } FROM ${ escapeIdentifiers(table) }`, (error, result, fields) => {
+        query(`SELECT COUNT(*) AS ${ ALIAS.COUNT } FROM (${ statement._query }) AS c`, values, (error, result, fields) => {
             if(error) 
                 return reject(error);
             resolve(result[0][ALIAS.COUNT]);
@@ -20,7 +21,7 @@ export function execute(statement, args, options = {}) {
         query(sql, values, (error, result, fields) => {
             if(error) 
                 return reject(error);
-            (withCount ? count(statement._table) : Promise.resolve(null)).then(total => resolve(withAliases({
+            (withCount ? count(statement, values) : Promise.resolve(null)).then(total => resolve(withAliases({
                 data:   result, 
                 length: select ? result.length : null, 
                 count:  total, 
