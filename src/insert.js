@@ -1,4 +1,4 @@
-import connection from 'mysql';
+import connection from 'mysql2';
 import { escapeIdentifiers, isArray, isString, throwErrorWrongArgs } from './utils.js';
 
 export class Insert {

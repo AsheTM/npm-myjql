@@ -1,4 +1,4 @@
-import connection from 'mysql';
+import connection from 'mysql2';
 import { isBoolean, isNumber, isString, isUndefined, throwErrorWrongArgs } from './utils.js';
 
 export class Statement {

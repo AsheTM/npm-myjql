@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const mysql = require('mysql');
+const mysql = require('mysql2');
 const myjql = require('..');
 
 const { Query } = myjql;
