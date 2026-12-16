@@ -14,6 +14,10 @@ All notable changes to this project are documented in this file. The format foll
 - **Breaking:** values given to `eq()`, `like()`, `gt()`, `set()`, `values()` and the others are sent as bound `?` values, not as escaped SQL text. `toString()` still shows them inline (#72).
 - `LIMIT` is always added last, so `limit()` can come before `sort()` (#72).
 
+### Fixed
+
+- **Breaking:** `count` is the number of rows that match the query, WHERE included, without its LIMIT. It was the number of rows in the whole table (#73).
+
 ## [1.4.0] - 2026-12-14
 
 ### Added

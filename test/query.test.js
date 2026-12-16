@@ -305,3 +305,14 @@ test('exec sends the SQL with placeholders and the values', async () => {
     await Query.select('*').from('t').where().attr('a').eq('x').and().attr('b').eq().exec([2]);
     assert.deepEqual(calls[0], { sql: 'SELECT * FROM `t` WHERE `a` = ? AND `b` = ?', args: ['x', 2] });
 });
+
+test('count runs on the query without its LIMIT, with the same values', async () => {
+    const calls = fakeConnection((sql, args, callback) =>
+        callback(null, sql.startsWith('SELECT COUNT') ? [{ __count__: 2 }] : [{ id: 1 }]));
+    const result = await Query.select('*').from('t').where().attr('a').eq('x').limit({ page: 1, size: 1 }).exec();
+    assert.deepEqual(calls[1], {
+        sql: 'SELECT COUNT(*) AS __count__ FROM (SELECT * FROM `t` WHERE `a` = ?) AS c',
+        args: ['x']
+    });
+    assert.equal(result.count, 2);
+});
