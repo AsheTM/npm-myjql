@@ -1,13 +1,12 @@
 import { My, query } from './connection.js';
-import { ALIAS } from './constants.js';
-import { deprecate, escapeIdentifiers } from './utils.js';
 
-export function count(table) {
+// Counts the rows that match the query, without its LIMIT.
+export function count(statement, values) {
     return new Promise((resolve, reject) => {
-        query(`SELECT COUNT(*) as ${ ALIAS.COUNT } FROM ${ escapeIdentifiers(table) }`, (error, result, fields) => {
+        query(`SELECT COUNT(*) AS count FROM (${ statement._query }) AS c`, values, (error, result, fields) => {
             if(error) 
                 return reject(error);
-            resolve(result[0][ALIAS.COUNT]);
+            resolve(result[0].count);
         });
     });
 }
@@ -15,31 +14,19 @@ export function count(table) {
 export function execute(statement, args, options = {}) {
     const select = statement._operation === 'SELECT';
     const withCount = select && (options.count === undefined ? My.count : options.count !== false);
+    const { sql, values } = statement.toSQL(args);
     return new Promise((resolve, reject) => {
-        query(statement._query, args, (error, result, fields) => {
+        query(sql, values, (error, result, fields) => {
             if(error) 
                 return reject(error);
-            (withCount ? count(statement._table) : Promise.resolve(null)).then(total => resolve(withAliases({
+            (withCount ? count(statement, values) : Promise.resolve(null)).then(total => resolve({
                 data:   result, 
                 length: select ? result.length : null, 
                 count:  total, 
                 page:   statement._page, 
                 size:   statement._size, 
                 sort:   statement._sort
-            })), reject);
+            }), reject);
         });
     });
-}
-
-// Adds the deprecated `__x__` fields as enumerable getters that warn once.
-function withAliases(result) {
-    for(const key of ['length', 'count', 'page', 'size', 'sort']) 
-        Object.defineProperty(result, ALIAS[key.toUpperCase()], {
-            enumerable: true, 
-            get() {
-                deprecate('MYJQL_DEP003', `myjql: the ${ ALIAS[key.toUpperCase()] } result field is deprecated, use ${ key }`);
-                return result[key];
-            }
-        });
-    return result;
 }

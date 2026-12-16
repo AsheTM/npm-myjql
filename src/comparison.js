@@ -1,5 +1,4 @@
-import connection from 'mysql';
-import { isBoolean, isNumber, isString, isUndefined, throwErrorWrongArgs } from './utils.js';
+import { bind, isBoolean, isNumber, isString, isUndefined, throwErrorWrongArgs } from './utils.js';
 
 export class Statement {
 
@@ -16,21 +15,16 @@ export class Statement {
      *  @returns {Query}
      */
     eq(val) {
-        let value = '?';
         switch(true) {
             case isUndefined(val):
-                break;
             case isNumber(val): 
             case isBoolean(val): 
-                value = val;
-                break;
             case isString(val): 
-                value = connection.escape(String(val));
                 break;
             default: 
                 throwErrorWrongArgs();
         }
-        this._query._query += ` = ${ value }`;
+        this._query._query += ` = ${ bind(this._query, val) }`;
         return this._query;
     }
 
@@ -50,18 +44,15 @@ export class Statement {
      *  @returns {Query}
      */
     gt(val, equal) {
-        let value = '?';
         switch(true) {
             case isUndefined(val):
-                break;
-            case isString(val) && !Number.isNaN(val): 
+            case isString(val): 
             case isNumber(val): 
-                value = connection.escape(val);
                 break;
             default: 
                 throwErrorWrongArgs();
         }
-        this._query._query += ` >${ equal ? '=' : '' } ${ value }`;
+        this._query._query += ` >${ equal ? '=' : '' } ${ bind(this._query, val) }`;
         return this._query;
     }
 
@@ -81,18 +72,15 @@ export class Statement {
      *  @returns {Query}
      */
     lt(val, equal) {
-        let value = '?';
         switch(true) {
             case isUndefined(val):
-                break;
-            case isString(val) && !Number.isNaN(val): 
+            case isString(val): 
             case isNumber(val): 
-                value = connection.escape(val);
                 break;
             default: 
                 throwErrorWrongArgs();
         }
-        this._query._query += ` <${ equal ? '=' : '' } ${ value }`;
+        this._query._query += ` <${ equal ? '=' : '' } ${ bind(this._query, val) }`;
         return this._query;
     }
 
@@ -111,19 +99,18 @@ export class Statement {
      *  @returns {Query}
      */
     like(val) {
-        let value = '?';
         switch(true) {
             case isUndefined(val):
                 break;
             case isNumber(val): 
             case isBoolean(val): 
             case isString(val): 
-                value = connection.escape(String(val));
+                val = String(val);
                 break;
             default: 
                 throwErrorWrongArgs();
         }
-        this._query._query += ` LIKE ${ value }`;
+        this._query._query += ` LIKE ${ bind(this._query, val) }`;
         return this._query;
     }
     

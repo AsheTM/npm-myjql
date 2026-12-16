@@ -4,7 +4,8 @@ import { Insert } from './insert.js';
 import { Select } from './select.js';
 import { execute } from './statement.js';
 import { Update } from './update.js';
-import { deprecate, escapeIdentifiers, isArray, isBoolean, isNumber, isObject, isString, setPairs, throwErrorWrongArgs } from './utils.js';
+import { format } from 'mysql2';
+import { escapeIdentifiers, HOLE, isArray, isBoolean, isNumber, isObject, isString, setPairs, throwErrorWrongArgs } from './utils.js';
 import { Where } from './where.js';
 
 export class Query {
@@ -23,6 +24,8 @@ export class Query {
         this._size  = null;         // Number
         this._sort  = ORDER.ASC;    // Order enum
         this._where = null;         // Where instance
+        this._values = [];          // Bound values, HOLE for the ones given to exec()
+        this._limit = '';           // LIMIT clause, added last
     }
 
     /**
@@ -133,15 +136,14 @@ export class Query {
 
     /**
      *  Adds a LIMIT clause. Pages start at 1.
-     *  @param {number|{page: number, size: number}} [arg1] An object with the page and the size. A number (the size) is deprecated.
-     *  @param {number} [arg2] Deprecated: the page, when `arg1` is the size.
+     *  @param {{page: number, size: number}} [options] The page and the size. Anything else throws.
      *  @returns {Query}
      */
-    limit(arg1 = { page: 1, size: null }, arg2) {
-        if(!isObject(arg1) || arg2 !== undefined) 
-            deprecate('MYJQL_DEP002', 'myjql: limit(size, page) is deprecated, use limit({ page, size })');
-        this._size = +arg1.size || Number(arg1) || +this._size;
-        this._page = (Number(arg2) || +arg1.page || +this._page) - 1;
+    limit(options = { page: 1, size: null }) {
+        if(!isObject(options) || arguments.length > 1) 
+            throwErrorWrongArgs();
+        this._size = +options.size || +this._size;
+        this._page = (+options.page || +this._page) - 1;
         switch(true) {
             case this._page < 0: 
             case this._size <= 0: 
@@ -149,7 +151,7 @@ export class Query {
                 this._size = null;
                 break;
             case isNumber(this._size) && isNumber(this._page): 
-                this._query += ` LIMIT ${ this._page * this._size + ',' + this._size }`;
+                this._limit = ` LIMIT ${ this._page * this._size + ',' + this._size }`;
         }
         return this;
     }
@@ -199,10 +201,10 @@ export class Query {
     }
 
     /**
-     *  Runs the query, then, for a SELECT, counts the rows of the table.
+     *  Runs the query, then, for a SELECT, counts the rows that match it, without its LIMIT.
      *  @param {string|number|boolean|Array<*>} [arg] The values of the `?` placeholders, in order.
      *  @param {{count?: boolean}} [options] `count: false` skips the COUNT query; `true` forces it. Only SELECT counts.
-     *  @returns {Promise<{data: Array<Object>, length: ?number, count: ?number, page: number, size: ?number, sort: string}>} The `__length__`, `__count__`, `__page__`, `__size__` and `__sort__` fields are deprecated aliases.
+     *  @returns {Promise<{data: Array<Object>, length: ?number, count: ?number, page: number, size: ?number, sort: string}>}
      */
     exec(arg, options) {
         let array = [];
@@ -218,6 +220,18 @@ export class Query {
     }
 
     /**
+     *  The SQL with `?` placeholders and the values to bind.
+     *  @param {Array<*>} [args] The values of the placeholders left empty (`eq()` without a value), in order.
+     *  Extra values are added at the end, for the `?` of `Query.of()`.
+     *  @returns {{sql: string, values: Array<*>}}
+     */
+    toSQL(args = []) {
+        let i = 0;
+        const values = this._values.map(value => value === HOLE ? args[i++] : value);
+        return { sql: this._query + this._limit, values: values.concat(args.slice(i)) };
+    }
+
+    /**
      *  Adds more columns to the SET clause of an UPDATE query, before `where()`.
      *  @param {string|Object<string, *>} col The column, or an object of columns and values.
      *  @param {*} [val] The value when `col` is a column. Without it, a `?` placeholder.
@@ -226,15 +240,15 @@ export class Query {
     set(col, val) {
         if(this._operation !== 'UPDATE' || this._where)
             throwErrorWrongArgs();
-        this._query += ', ' + setPairs(col, val);
+        this._query += ', ' + setPairs(this, col, val);
         return this;
     }
 
     /**
-     *  @returns {string} The SQL of the query.
+     *  @returns {string} The SQL with the values escaped inline, for debugging. Empty placeholders stay `?`.
      */
     toString() {
-        return this._query;
+        return format(this._query + this._limit, this._values);
     }
     
 }

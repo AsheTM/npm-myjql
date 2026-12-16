@@ -1,4 +1,4 @@
-import connection from 'mysql';
+import connection from 'mysql2';
 
 // Type checks, with the behaviour of the lodash functions they replace.
 export const isString    = val => typeof val === 'string';
@@ -22,20 +22,25 @@ export function throwErrorWrongArgs() {
     throw new Error("Wrong args given !");
 }
 
-// No value gives a `?` placeholder; any other value is escaped.
-export function setValue(val) {
-    return isUndefined(val) ? '?' : connection.escape(val);
+// A value given later to `exec()`; `toString()` prints it as `?`.
+export const HOLE = Object.freeze({ toSqlString: () => '?' });
+
+// Stores the value on the query and returns its `?` placeholder.
+// No value stores a HOLE, filled by `exec()`.
+export function bind(query, val) {
+    query._values.push(isUndefined(val) ? HOLE : val);
+    return '?';
 }
 
 // Builds `col = value` pairs from a column and a value, or from an object.
-export function setPairs(col, val) {
+export function setPairs(query, col, val) {
     let columns = [];
     switch(true) {
         case isString(col):
             columns = [
                 {
                     column: col, 
-                    value:  setValue(val)
+                    value:  bind(query, val)
                 }
             ]; 
             break;
@@ -43,7 +48,7 @@ export function setPairs(col, val) {
             for(let column in col) {
                 columns.push({
                     column, 
-                    value:  setValue(col[column])
+                    value:  bind(query, col[column])
                 });
             }
             break;
@@ -51,13 +56,4 @@ export function setPairs(col, val) {
             throwErrorWrongArgs();
     }
     return columns.map(item => `${ escapeIdentifiers(item.column) } = ${ item.value }`).join(', ');
-}
-
-// Emits a DeprecationWarning once per code and per process.
-const warned = new Set();
-export function deprecate(code, message) {
-    if(warned.has(code)) 
-        return;
-    warned.add(code);
-    process.emitWarning(message, 'DeprecationWarning', code);
 }

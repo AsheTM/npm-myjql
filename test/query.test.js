@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const mysql = require('mysql');
+const mysql = require('mysql2');
 const myjql = require('..');
 
 const { Query } = myjql;
@@ -65,7 +65,7 @@ test('Query.of keeps the given string', () => {
 
 test('exec sends the SQL and resolves with the rows and the count', async () => {
     const calls = fakeConnection((sql, args, callback) =>
-        callback(null, sql.startsWith('SELECT COUNT') ? [{ __count__: 5 }] : [{ id: 1 }]));
+        callback(null, sql.startsWith('SELECT COUNT') ? [{ count: 5 }] : [{ id: 1 }]));
     const result = await Query.select('*').from('t').exec();
     assert.deepEqual(calls[0], { sql: 'SELECT * FROM `t`', args: [] });
     const { data, length, count, page, size, sort } = result;
@@ -92,22 +92,9 @@ test('exec rejects with the MySQL error of the count', async () => {
     await assert.rejects(Query.select('*').from('t').exec(), error);
 });
 
-test('connect is a named export; the default export warns once and connects', (t) => {
-    assert.equal(typeof myjql.connect, 'function');
-    assert.equal(typeof myjql.close, 'function');
-    const warn = t.mock.method(process, 'emitWarning', () => {});
-    const original = mysql.createConnection;
-    mysql.createConnection = () => ({ end: () => {} });
-    myjql.default({});
-    myjql.default({});
-    mysql.createConnection = original;
-    assert.equal(warn.mock.callCount(), 1);
-    assert.deepEqual(warn.mock.calls[0].arguments.slice(1), ['DeprecationWarning', 'MYJQL_DEP001']);
-});
-
 test('exec does not write to the console', async (t) => {
     const log = t.mock.method(console, 'log', () => {});
-    fakeConnection((sql, args, callback) => callback(null, [{ __count__: 0 }]));
+    fakeConnection((sql, args, callback) => callback(null, [{ count: 0 }]));
     await Query.select('*').from('t').exec();
     assert.equal(log.mock.callCount(), 0);
 });
@@ -205,7 +192,7 @@ test('set can be chained on an UPDATE query', () => {
 });
 
 test('connect with pool: true uses a pool', async () => {
-    const calls = fakeConnection((sql, args, callback) => callback(null, [{ __count__: 1 }]), { pool: true });
+    const calls = fakeConnection((sql, args, callback) => callback(null, [{ count: 1 }]), { pool: true });
     await Query.select('*').from('t').exec();
     assert.equal(calls[0].sql, 'SELECT * FROM `t`');
 });
@@ -232,7 +219,7 @@ test('exec with count: false runs only the query', async () => {
 });
 
 test('connect with count: false skips the count, exec can force it', async () => {
-    const calls = fakeConnection((sql, args, callback) => callback(null, [{ __count__: 3 }]), { count: false });
+    const calls = fakeConnection((sql, args, callback) => callback(null, [{ count: 3 }]), { count: false });
     assert.equal((await Query.select('*').from('t').exec()).count, null);
     assert.equal((await Query.select('*').from('t').exec([], { count: true })).count, 3);
     assert.equal(calls.length, 3);
@@ -252,25 +239,55 @@ test('exec without a connection rejects with a clear error', async () => {
     await assert.rejects(Query.select('*').from('t').exec(), /myjql: call connect\(\) first/);
 });
 
-test('limit(size, page) warns once, limit({ page, size }) does not', (t) => {
-    const warn = t.mock.method(process, 'emitWarning', () => {});
-    assert.equal(String(Query.select('*').from('t').limit({ page: 2, size: 5 })), 'SELECT * FROM `t` LIMIT 5,5');
-    assert.equal(warn.mock.callCount(), 0);
-    Query.select('*').from('t').limit(5, 2);
-    Query.select('*').from('t').limit(5);
-    assert.equal(warn.mock.callCount(), 1);
-    assert.equal(warn.mock.calls[0].arguments[2], 'MYJQL_DEP002');
+test('toSQL binds the values as placeholders', () => {
+    const query = Query.select('*').from('t').where().attr('a').eq('x').and().attr('b').gt(2);
+    assert.deepEqual(query.toSQL(), { sql: 'SELECT * FROM `t` WHERE `a` = ? AND `b` > ?', values: ['x', 2] });
+    assert.equal(String(query), "SELECT * FROM `t` WHERE `a` = 'x' AND `b` > 2");
 });
 
-test('the __x__ result fields stay enumerable and warn once', async (t) => {
-    fakeConnection((sql, args, callback) =>
-        callback(null, sql.startsWith('SELECT COUNT') ? [{ __count__: 5 }] : [{ id: 1 }]));
+test('toSQL fills the empty placeholders in order, then adds the extra values', () => {
+    const query = Query.select('*').from('t').where().attr('a').eq().and().attr('b').eq(1).and().attr('c').like();
+    assert.deepEqual(query.toSQL(['x', '%y']).values, ['x', 1, '%y']);
+    assert.equal(String(query), 'SELECT * FROM `t` WHERE `a` = ? AND `b` = 1 AND `c` LIKE ?');
+    assert.deepEqual(Query.of('SELECT ? + ?').toSQL([1, 2]), { sql: 'SELECT ? + ?', values: [1, 2] });
+});
+
+test('insert, update and set bind their values', () => {
+    assert.deepEqual(Query.insert('t').cols('a, b').values([1, 'x']).toSQL(),
+        { sql: 'INSERT INTO `t` (`a`, `b`) VALUES (?, ?)', values: [1, 'x'] });
+    assert.deepEqual(Query.update('t').set('a', 1).set({ b: 'x' }).where().attr('id').eq(3).toSQL(),
+        { sql: 'UPDATE `t` SET `a` = ?, `b` = ? WHERE `id` = ?', values: [1, 'x', 3] });
+});
+
+test('LIMIT goes last, even before sort()', () => {
+    assert.equal(String(Query.select('*').from('t').limit({ page: 1, size: 5 }).sortDesc('a')),
+        'SELECT * FROM `t` ORDER BY `a` DESC LIMIT 0,5');
+});
+
+test('exec sends the SQL with placeholders and the values', async () => {
+    const calls = fakeConnection((sql, args, callback) => callback(null, []), { count: false });
+    await Query.select('*').from('t').where().attr('a').eq('x').and().attr('b').eq().exec([2]);
+    assert.deepEqual(calls[0], { sql: 'SELECT * FROM `t` WHERE `a` = ? AND `b` = ?', args: ['x', 2] });
+});
+
+test('count runs on the query without its LIMIT, with the same values', async () => {
+    const calls = fakeConnection((sql, args, callback) =>
+        callback(null, sql.startsWith('SELECT COUNT') ? [{ count: 2 }] : [{ id: 1 }]));
+    const result = await Query.select('*').from('t').where().attr('a').eq('x').limit({ page: 1, size: 1 }).exec();
+    assert.deepEqual(calls[1], {
+        sql: 'SELECT COUNT(*) AS count FROM (SELECT * FROM `t` WHERE `a` = ?) AS c',
+        args: ['x']
+    });
+    assert.equal(result.count, 2);
+});
+
+test('the deprecated APIs are removed', async () => {
+    assert.equal(typeof myjql.connect, 'function');
+    assert.equal(typeof myjql.close, 'function');
+    assert.equal(myjql.default, undefined);
+    assert.throws(() => Query.select('*').from('t').limit(5, 2), /Wrong args/);
+    assert.throws(() => Query.select('*').from('t').limit(5), /Wrong args/);
+    fakeConnection((sql, args, callback) => callback(null, []), { count: false });
     const result = await Query.select('*').from('t').exec();
-    const warn = t.mock.method(process, 'emitWarning', () => {});
-    assert.deepEqual(
-        [result.__length__, result.__count__, result.__page__, result.__size__, result.__sort__],
-        [1, 5, 0, null, 'ASC']);
-    assert.ok(Object.keys(result).includes('__count__'));
-    assert.equal(warn.mock.callCount(), 1);
-    assert.equal(warn.mock.calls[0].arguments[2], 'MYJQL_DEP003');
+    assert.deepEqual(Object.keys(result), ['data', 'length', 'count', 'page', 'size', 'sort']);
 });

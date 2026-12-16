@@ -2,6 +2,29 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-12-16
+
+### Added
+
+- `toSQL(values?)` returns `{ sql, values }`: the SQL with `?` placeholders and the values to bind (#72).
+- `MIGRATION.md`: how to upgrade from 1.x; README updated for 2.0 (#75).
+
+### Changed
+
+- **Breaking:** `mysql2` replaces `mysql`; `connect()` returns a mysql2 connection or pool (#71).
+- **Breaking:** values given to `eq()`, `like()`, `gt()`, `set()`, `values()` and the others are sent as bound `?` values, not as escaped SQL text. `toString()` still shows them inline (#72).
+- `LIMIT` is always added last, so `limit()` can come before `sort()` (#72).
+
+### Removed
+
+- **Breaking:** the default export: use `import { connect } from 'myjql'` (#74).
+- **Breaking:** `limit(size, page)`: use `limit({ page, size })`. Other arguments throw (#74).
+- **Breaking:** the `__length__`, `__count__`, `__page__`, `__size__` and `__sort__` result fields: use `length`, `count`, `page`, `size` and `sort` (#74).
+
+### Fixed
+
+- **Breaking:** `count` is the number of rows that match the query, WHERE included, without its LIMIT. It was the number of rows in the whole table (#73).
+
 ## [1.4.0] - 2026-12-14
 
 ### Added
