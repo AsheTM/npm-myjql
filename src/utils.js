@@ -1,4 +1,4 @@
-import connection from 'mysql';
+import connection from 'mysql2';
 
 // Type checks, with the behaviour of the lodash functions they replace.
 export const isString    = val => typeof val === 'string';

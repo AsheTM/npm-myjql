@@ -1,4 +1,4 @@
-import connection from 'mysql';
+import connection from 'mysql2';
 
 export var My = Object.seal({
     SQL:    null,
@@ -7,10 +7,10 @@ export var My = Object.seal({
 
 /**
  *  Connects to MySQL, with one connection or a pool.
- *  @param {Object} connectionConfig The options of `mysql.createConnection`, or of `mysql.createPool` with `pool`.
+ *  @param {Object} connectionConfig The options of `mysql2.createConnection`, or of `mysql2.createPool` with `pool`.
  *  @param {{pool?: boolean, count?: boolean}} [options] `pool: true` creates a pool instead of one connection.
  *  `count: false` skips the COUNT query of every `exec()`.
- *  @returns {Object} The `mysql` connection or pool.
+ *  @returns {Object} The `mysql2` connection or pool.
  */
 export function connect(connectionConfig, options = {}) {
     My.count = options.count !== false;
