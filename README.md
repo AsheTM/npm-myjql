@@ -2,7 +2,9 @@
 MyJQL
 =============
 
-A library to simplify the usage of `mysql` module by chainning differents methods to construct a query and then execute it.
+A library to simplify the usage of the `mysql2` module by chaining methods to build a query and then run it. Values are sent as bound `?` placeholders.
+
+Upgrading from 1.x? Read the [migration guide](MIGRATION.md).
 
 We provide the CRUD utils functions: `SELECT`, `INSERT`, `UPDATE` and `DELETE`.
 
@@ -36,8 +38,8 @@ const { connect, close, Query } = require('myjql');
 ```javascript
 ...
 connect({          // Return object same as `createConnection` 
-                    // of the module `mysql`
-                    // You can work with as you are working `mysql`
+                    // of the module `mysql2`
+                    // You can work with it as you work with `mysql2`
                     // Same as `createConnection`
         "host"      :   "localhost", 
         "user"      :   "root", 
@@ -104,7 +106,7 @@ let insertIntoQuery = Query
         .cols('colA, colB, colC')       // String of cols with `,` between each col
 //      .cols(['colA', 'colB', 'colC']) // Or an Array that contains different cols
         .values(                        // One array per row,
-            ['Value1', 'Something', 25],    // each value is escaped
+            ['Value1', 'Something', 25],    // each value is bound to a '?'
             ['Value2', 'Something', 25],
             ['Value3', 'Something', 25]
         )
@@ -170,7 +172,10 @@ deleteFromQuery = Query
 let query = Query
     .select("*")
         .from("tableName");
-query.toString();   // 'SELECT * FROM `tableName`'
+query.toString();   // 'SELECT * FROM `tableName`' (values inline, for debugging)
+
+Query.select('*').from('t').where().attr('a').eq('x').toSQL();
+// { sql: 'SELECT * FROM `t` WHERE `a` = ?', values: ['x'] }
 ...
 ```
 
@@ -193,7 +198,7 @@ API reference
 
 | Method | Description |
 |---|---|
-| `connect(config, options?)` | Connects with `mysql.createConnection(config)`, or `mysql.createPool(config)` with `{ pool: true }`, and returns it. `{ count: false }` skips the COUNT query of every `exec()`. |
+| `connect(config, options?)` | Connects with `mysql2.createConnection(config)`, or `mysql2.createPool(config)` with `{ pool: true }`, and returns it. `{ count: false }` skips the COUNT query of every `exec()`. |
 | `close()` | Ends the connection or the pool. Returns a `Promise`. |
 
 ### Starting a query
@@ -212,8 +217,8 @@ API reference
 |---|---|---|---|
 | `.from(table)` | `Select`, `Delete` | `Query` | Sets the table. |
 | `.cols(columns)` | `Insert` | `Insert` | A comma-separated string or an array. |
-| `.values(...rows)` | `Insert` | `Query` | One array per row; each value is escaped. No rows: one `?` per column. |
-| `.set(col, val?)` / `.set({ col: val })` | `Update` | `Query` | Each value is escaped. No `val`: `?`. |
+| `.values(...rows)` | `Insert` | `Query` | One array per row; each value is bound to a `?`. No rows: one `?` per column. |
+| `.set(col, val?)` / `.set({ col: val })` | `Update` | `Query` | Each value is bound to a `?`. No `val`: an empty `?`. |
 | `.set(...)` again | `Query` (UPDATE) | `Query` | Adds more columns, before `.where()`. Throws on other queries. |
 
 ### Query
@@ -225,8 +230,9 @@ API reference
 | `.limit({ page, size })` | `Query` | Pages start at 1. |
 | `.sort(col, order = 'ASC')` | `Query` | `order`: `'ASC'`, `'DESC'` or `{ sort }`. Anything else throws. |
 | `.sortAsc(col)` / `.sortDesc(col)` | `Query` | `col`: a string or an array. |
-| `.toString()` | `string` | The SQL. |
-| `.exec(values?, options?)` | `Promise` | Runs the query. `values` fill the `?` placeholders in order. `{ count: false }` skips the COUNT query; `{ count: true }` forces it. |
+| `.toSQL(values?)` | `{ sql, values }` | The SQL with `?` placeholders and the values to bind. `values` fill the empty `?` in order. |
+| `.toString()` | `string` | The SQL with the values escaped inline, for debugging. |
+| `.exec(values?, options?)` | `Promise` | Runs the query. `values` fill the empty `?` placeholders in order. `{ count: false }` skips the COUNT query; `{ count: true }` forces it. |
 
 ### Conditions
 
@@ -245,22 +251,14 @@ API reference
 |---|---|
 | `data` | What MySQL returned: the rows for SELECT, a result object for INSERT, UPDATE and DELETE. |
 | `length` | The number of rows in `data`. `null` for other queries than SELECT. |
-| `count` | The number of rows in the whole table, without the WHERE clause. `null` with `count: false`, and for other queries than SELECT. |
+| `count` | The number of rows that match the query, WHERE included, without its LIMIT. `null` with `count: false`, and for other queries than SELECT. |
 | `page` | The page from `limit()`, starting at 0. `0` without `limit()`. |
 | `size` | The page size from `limit()`, or `null`. |
 | `sort` | The sort order: `'ASC'` or `'DESC'`. |
 
 The promise rejects with the MySQL error.
 
-### Deprecated
 
-These still work in 1.x. Each warns once with a `DeprecationWarning`, and v2.0.0 removes them.
-
-| Deprecated | Use | Code |
-|---|---|---|
-| The default export: `import connect from 'myjql'` | `import { connect } from 'myjql'` | `MYJQL_DEP001` |
-| `.limit(size, page)` | `.limit({ page, size })` | `MYJQL_DEP002` |
-| The `__length__`, `__count__`, `__page__`, `__size__` and `__sort__` result fields | `length`, `count`, `page`, `size` and `sort` | `MYJQL_DEP003` |
 
 
 
