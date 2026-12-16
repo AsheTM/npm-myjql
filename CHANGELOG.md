@@ -14,6 +14,12 @@ All notable changes to this project are documented in this file. The format foll
 - **Breaking:** values given to `eq()`, `like()`, `gt()`, `set()`, `values()` and the others are sent as bound `?` values, not as escaped SQL text. `toString()` still shows them inline (#72).
 - `LIMIT` is always added last, so `limit()` can come before `sort()` (#72).
 
+### Removed
+
+- **Breaking:** the default export: use `import { connect } from 'myjql'` (#74).
+- **Breaking:** `limit(size, page)`: use `limit({ page, size })`. Other arguments throw (#74).
+- **Breaking:** the `__length__`, `__count__`, `__page__`, `__size__` and `__sort__` result fields: use `length`, `count`, `page`, `size` and `sort` (#74).
+
 ### Fixed
 
 - **Breaking:** `count` is the number of rows that match the query, WHERE included, without its LIMIT. It was the number of rows in the whole table (#73).
