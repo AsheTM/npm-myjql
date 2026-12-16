@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Added
 
 - `toSQL(values?)` returns `{ sql, values }`: the SQL with `?` placeholders and the values to bind (#72).
+- `MIGRATION.md`: how to upgrade from 1.x; README updated for 2.0 (#75).
 
 ### Changed
 
