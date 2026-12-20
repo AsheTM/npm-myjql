@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file. The format foll
 - **Breaking:** the package is plain ESM, published from `src/` without a build. `require('myjql')` still works through Node's `require()` of ESM (#78).
 - **Breaking:** `exports` exposes only `myjql`; deep imports such as `myjql/lib/query.js` fail (#78).
 - **Breaking:** Node `^20.19.0 || >=22.12.0` is required (#78).
+- Tests run as ESM, with a check that `require('myjql')` works; CI runs on Node 20.19, 22.12 and 24, for `develop` and `master` (#79).
 
 ### Removed
 
