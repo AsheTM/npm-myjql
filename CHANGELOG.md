@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] - 2026-12-20
+
+### Changed
+
+- **Breaking:** the package is plain ESM, published from `src/` without a build. `require('myjql')` still works through Node's `require()` of ESM (#78).
+- **Breaking:** `exports` exposes only `myjql`; deep imports such as `myjql/lib/query.js` fail (#78).
+- **Breaking:** Node `^20.19.0 || >=22.12.0` is required (#78).
+- Tests run as ESM, with a check that `require('myjql')` works; CI runs on Node 20.19, 22.12 and 24, for `develop` and `master` (#79).
+- `MIGRATION.md` has a 2.x to 3.0 section; the README shows the ESM import first (#80).
+
+### Removed
+
+- Babel, the `build` script and the committed `lib/` folder (#78).
+
 ## [2.0.0] - 2026-12-16
 
 ### Added

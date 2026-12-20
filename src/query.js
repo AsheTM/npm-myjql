@@ -4,7 +4,7 @@ import { Insert } from './insert.js';
 import { Select } from './select.js';
 import { execute } from './statement.js';
 import { Update } from './update.js';
-import { format } from 'mysql2';
+import connection from 'mysql2';
 import { escapeIdentifiers, HOLE, isArray, isBoolean, isNumber, isObject, isString, setPairs, throwErrorWrongArgs } from './utils.js';
 import { Where } from './where.js';
 
@@ -248,7 +248,7 @@ export class Query {
      *  @returns {string} The SQL with the values escaped inline, for debugging. Empty placeholders stay `?`.
      */
     toString() {
-        return format(this._query + this._limit, this._values);
+        return connection.format(this._query + this._limit, this._values);
     }
     
 }

@@ -1,7 +1,8 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const mysql = require('mysql2');
-const myjql = require('..');
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import mysql from 'mysql2';
+import * as myjql from 'myjql';
 
 const { Query } = myjql;
 
@@ -290,4 +291,11 @@ test('the deprecated APIs are removed', async () => {
     fakeConnection((sql, args, callback) => callback(null, []), { count: false });
     const result = await Query.select('*').from('t').exec();
     assert.deepEqual(Object.keys(result), ['data', 'length', 'count', 'page', 'size', 'sort']);
+});
+
+test('require() loads the ESM package', () => {
+    const out = execFileSync(process.execPath, ['-e',
+        "const m = require('myjql'); console.log(typeof m.connect, String(m.Query.delete('t')))"
+    ], { encoding: 'utf8' });
+    assert.equal(out.trim(), 'function DELETE FROM `t`');
 });
