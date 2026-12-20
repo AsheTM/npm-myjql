@@ -17,7 +17,7 @@ myjql 3 needs Node `^20.19.0 || >=22.12.0`. Node 22.0 to 22.11 cannot `require()
 
 ### 2. The package is ESM
 
-`import { connect, Query } from 'myjql'` is the main way. `require('myjql')` still works on the Node versions above, so CommonJS apps need no change.
+`import { connect, Query } from 'myjql'` is the main way. `require('myjql')` still works on the Node versions above, so CommonJS apps need no change. Some Node versions, such as 22.12, print an `ExperimentalWarning` on `require()` of ESM; it is harmless.
 
 ### 3. No deep imports
 
