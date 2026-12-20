@@ -10,6 +10,7 @@ All notable changes to this project are documented in this file. The format foll
 - **Breaking:** `exports` exposes only `myjql`; deep imports such as `myjql/lib/query.js` fail (#78).
 - **Breaking:** Node `^20.19.0 || >=22.12.0` is required (#78).
 - Tests run as ESM, with a check that `require('myjql')` works; CI runs on Node 20.19, 22.12 and 24, for `develop` and `master` (#79).
+- `MIGRATION.md` has a 2.x to 3.0 section; the README shows the ESM import first (#80).
 
 ### Removed
 

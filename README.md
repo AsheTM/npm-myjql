@@ -4,7 +4,7 @@ MyJQL
 
 A library to simplify the usage of the `mysql2` module by chaining methods to build a query and then run it. Values are sent as bound `?` placeholders.
 
-Upgrading from 1.x? Read the [migration guide](MIGRATION.md).
+Upgrading from 1.x or 2.x? Read the [migration guide](MIGRATION.md).
 
 We provide the CRUD utils functions: `SELECT`, `INSERT`, `UPDATE` and `DELETE`.
 
@@ -13,7 +13,7 @@ We provide the CRUD utils functions: `SELECT`, `INSERT`, `UPDATE` and `DELETE`.
 Installation
 ------------
 
-To use with node:
+Requires Node `^20.19.0 || >=22.12.0`. The package is ESM; `require('myjql')` works too.
 
 ```bash
 $ npm install --save myjql
@@ -26,8 +26,8 @@ Usage
 
 ```javascript
 ...
-const { connect, close, Query } = require('myjql');
-// or: import { connect, close, Query } from 'myjql';
+import { connect, close, Query } from 'myjql';
+// or: const { connect, close, Query } = require('myjql');
 ...
 ```
 
