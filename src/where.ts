@@ -1,12 +1,14 @@
+import type { Query } from './query.js';
 import { Statement } from './comparison.js';
 import { escapeIdentifiers, isString, throwErrorWrongArgs } from './utils.js';
 
 export class Where {
 
-    /**
-     *  @param {Query} query The query to build on.
-     */
-    constructor(query) {
+    /** @internal */
+    _query: Query;
+
+    /** @internal */
+    constructor(query: Query) {
         this._query = query;
         this._query._query += ' WHERE ';
     }
@@ -16,7 +18,7 @@ export class Where {
      *  @param {string} col The column name.
      *  @returns {Statement} The comparison builder.
      */
-    attr(col) {
+    attr(col: string): Statement {
         switch(true) {
             case isString(col): 
                 this._query._query += escapeIdentifiers(col);

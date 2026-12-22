@@ -1,11 +1,13 @@
+import type { Query } from './query.js';
 import { bind, escapeIdentifiers, isArray, isString, throwErrorWrongArgs } from './utils.js';
 
 export class Insert {
 
-    /**
-     *  @param {Query} query The query to build on.
-     */
-    constructor(query) {
+    /** @internal */
+    _query: Query;
+
+    /** @internal */
+    constructor(query: Query) {
         this._query = query;
     }
 
@@ -14,8 +16,8 @@ export class Insert {
      *  @param {string|Array<string>} columns A comma-separated list or an array of columns.
      *  @returns {Insert}
      */
-    cols(columns) {
-        let cols = [];
+    cols(columns: string | string[]): Insert {
+        let cols: string[] = [];
         switch(true) {
             case isString(columns): 
                 cols = columns.split(',');
@@ -36,7 +38,7 @@ export class Insert {
      *  @param {...Array<*>} columnValues One array per row. Without rows, one `?` per column.
      *  @returns {Query}
      */
-    values(...columnValues) {
+    values(...columnValues: unknown[][]): Query {
         const rows = columnValues.length
             ? columnValues.map(row => {
                 if(!isArray(row))
