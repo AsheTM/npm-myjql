@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- TypeScript types for the whole API, built from a strict TypeScript source into `dist/` with `.d.ts` files (#84).
+- `exec<Data>()` and `execute<Data>()` resolve with `Result<Data>`: `exec<User[]>()` types the rows (#84).
+- Exported types: `Result`, `ExecOptions`, `ConnectOptions`, `Order`, `Select`, `Insert`, `Update`, `Delete`, `Where`, `Statement` (#84).
+- `@ashetm/types` dependency, types only (#84).
+
+### Changed
+
+- The package is published from `dist/`, built on publish; `dist/` is not committed (#83, #84).
+
 ## [3.0.0] - 2026-12-20
 
 ### Changed
