@@ -19,7 +19,9 @@
   "scripts": {
     "build": "tsc",
     "prepublishOnly": "npm run build",
-    "test": "node --test"
+    "pretest": "npm run build",
+    "test": "node --test test/query.test.js",
+    "typecheck": "tsc -p test"
   },
   "author": {
     "name": "DAWOUD Haitham",
