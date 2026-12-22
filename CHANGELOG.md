@@ -10,6 +10,7 @@ All notable changes to this project are documented in this file. The format foll
 - `exec<Data>()` and `execute<Data>()` resolve with `Result<Data>`: `exec<User[]>()` types the rows (#84).
 - Exported types: `Result`, `ExecOptions`, `ConnectOptions`, `Order`, `Select`, `Insert`, `Update`, `Delete`, `Where`, `Statement` (#84).
 - `@ashetm/types` dependency, types only (#84).
+- README section on TypeScript usage (#86).
 
 ### Changed
 
