@@ -1,11 +1,13 @@
+import type { Query } from './query.js';
 import { setPairs } from './utils.js';
 
 export class Update {
 
-    /**
-     *  @param {Query} query The query to build on.
-     */
-    constructor(query) {
+    /** @internal */
+    _query: Query;
+
+    /** @internal */
+    constructor(query: Query) {
         this._query = query;
         this._query._query += 'SET ';
     }
@@ -16,7 +18,7 @@ export class Update {
      *  @param {*} [val] The value when `col` is a column. Without it, a `?` placeholder.
      *  @returns {Query}
      */
-    set(col, val) {
+    set(col: string | Record<string, unknown>, val?: unknown): Query {
         this._query._query += setPairs(this._query, col, val);
         return this._query;
     }

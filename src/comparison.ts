@@ -1,11 +1,13 @@
+import type { Query } from './query.js';
 import { bind, isBoolean, isNumber, isString, isUndefined, throwErrorWrongArgs } from './utils.js';
 
 export class Statement {
 
-    /**
-     *  @param {Query} query The query to build on.
-     */
-    constructor(query) {
+    /** @internal */
+    _query: Query;
+
+    /** @internal */
+    constructor(query: Query) {
         this._query = query;
     }
 
@@ -14,7 +16,7 @@ export class Statement {
      *  @param {number|string|boolean} [val] The value. Without it, a `?` placeholder.
      *  @returns {Query}
      */
-    eq(val) {
+    eq(val?: number | string | boolean): Query {
         switch(true) {
             case isUndefined(val):
             case isNumber(val): 
@@ -33,7 +35,7 @@ export class Statement {
      *  @param {number|string|boolean} [val] The value. Without it, a `?` placeholder.
      *  @returns {Query}
      */
-    equals(val) {
+    equals(val?: number | string | boolean): Query {
         return this.eq(val);
     }
 
@@ -43,7 +45,7 @@ export class Statement {
      *  @param {boolean} [equal] When true, adds `>=` instead.
      *  @returns {Query}
      */
-    gt(val, equal) {
+    gt(val?: number | string, equal?: boolean): Query {
         switch(true) {
             case isUndefined(val):
             case isString(val): 
@@ -61,7 +63,7 @@ export class Statement {
      *  @param {number|string} [val] The value. Without it, a `?` placeholder.
      *  @returns {Query}
      */
-    gte(val) {
+    gte(val?: number | string): Query {
         return this.gt(val, true);
     }
 
@@ -71,7 +73,7 @@ export class Statement {
      *  @param {boolean} [equal] When true, adds `<=` instead.
      *  @returns {Query}
      */
-    lt(val, equal) {
+    lt(val?: number | string, equal?: boolean): Query {
         switch(true) {
             case isUndefined(val):
             case isString(val): 
@@ -89,7 +91,7 @@ export class Statement {
      *  @param {number|string} [val] The value. Without it, a `?` placeholder.
      *  @returns {Query}
      */
-    lte(val) {
+    lte(val?: number | string): Query {
         return this.lt(val, true);
     }
 
@@ -98,7 +100,7 @@ export class Statement {
      *  @param {number|string|boolean} [val] The pattern. Without it, a `?` placeholder.
      *  @returns {Query}
      */
-    like(val) {
+    like(val?: number | string | boolean): Query {
         switch(true) {
             case isUndefined(val):
                 break;

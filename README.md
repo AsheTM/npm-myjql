@@ -191,6 +191,30 @@ let ownQuery = Query.of("...");
 
 
 
+TypeScript
+-----------------------------------
+
+The package ships its types: nothing to install. `exec<Data>()` types what MySQL returns.
+
+```typescript
+import { connect, Query, type Result } from 'myjql';
+import type { ResultSetHeader } from 'mysql2';
+
+interface User { id: number, name: string }
+
+const users: Result<User[]> = await Query.select('*').from('users').exec<User[]>();
+users.data[0].name;     // string
+
+const inserted = await Query.insert('users').cols('name').values(['Ana']).exec<ResultSetHeader>();
+inserted.data.insertId; // number
+```
+
+`connect(config)` returns a mysql2 `Connection`, and `connect(config, { pool: true })` a `Pool`.
+
+Exported types: `Result`, `ExecOptions`, `ConnectOptions`, `Order`, `Select`, `Insert`, `Update`, `Delete`, `Where`, `Statement`.
+
+
+
 API reference
 -----------------------------------
 
