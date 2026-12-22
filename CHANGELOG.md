@@ -14,6 +14,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Changed
 
 - The package is published from `dist/`, built on publish; `dist/` is not committed (#83, #84).
+- The tests run on the built `dist/` (`pretest` builds it); `npm run typecheck` checks the public types with `test/types.test-d.ts`, also in CI (#85).
 
 ## [3.0.0] - 2026-12-20
 
