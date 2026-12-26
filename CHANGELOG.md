@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file. The format foll
 
 - `connect()` throws `myjql: connect() runs on a server only; never send database credentials to the browser` in a browser page or a web worker. Query building and `toSQL()` still work there (#89).
 - `@ashetm/platform` dependency (#89).
+- README section "Using with Express" (#90).
 
 ## [3.1.0] - 2026-12-22
 
