@@ -60,6 +60,7 @@
     "url": "https://github.com/AsheTM/npm-myjql/issues"
   },
   "dependencies": {
+    "@ashetm/platform": "^1.0.1",
     "@ashetm/types": "^1.4.0",
     "mysql2": "^3.27.0"
   },

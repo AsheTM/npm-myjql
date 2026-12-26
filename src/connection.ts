@@ -1,3 +1,4 @@
+import { isServer } from '@ashetm/platform';
 import connection from 'mysql2';
 import type { Connection, ConnectionOptions, Pool, PoolOptions } from 'mysql2';
 
@@ -21,10 +22,13 @@ export var My: { SQL: Connection | Pool | null, count: boolean } = Object.seal({
  *  @param options `pool: true` creates a pool instead of one connection.
  *  `count: false` skips the COUNT query of every `exec()`.
  *  @returns The `mysql2` connection or pool.
+ *  @throws When called outside a server (a browser page or a web worker).
  */
 export function connect(connectionConfig: PoolOptions, options: ConnectOptions & { pool: true }): Pool;
 export function connect(connectionConfig: ConnectionOptions, options?: ConnectOptions & { pool?: false }): Connection;
 export function connect(connectionConfig: ConnectionOptions | PoolOptions, options: ConnectOptions = {}): Connection | Pool {
+    if(!isServer())
+        throw new Error('myjql: connect() runs on a server only; never send database credentials to the browser');
     My.count = options.count !== false;
     return My.SQL = options.pool
         ? connection.createPool(connectionConfig)
