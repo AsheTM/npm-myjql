@@ -191,6 +191,60 @@ let ownQuery = Query.of("...");
 
 
 
+Using with Express
+-----------------------------------
+
+myjql runs on the server only: `connect()` throws in a browser page or a web worker, so database credentials never reach the client. Create one pool when the app starts, and close it when the app stops.
+
+```typescript
+import express from 'express';
+import { close, connect, Query } from 'myjql';
+
+interface User { id: number, name: string }
+
+connect({
+    host:            process.env.DB_HOST,
+    user:            process.env.DB_USER,
+    password:        process.env.DB_PASSWORD,
+    database:        process.env.DB_NAME,
+    connectionLimit: 10
+}, { pool: true });
+
+const app = express();
+
+// GET /users?page=2 → 20 users per page, with the total for the pager
+app.get('/users', async (req, res, next) => {
+    try {
+        const page = Number(req.query.page) || 1;
+        const { data, count } = await Query.select(['id', 'name']).from('users')
+            .sortAsc('name')
+            .limit({ page, size: 20 })
+            .exec<User[]>();
+        res.json({ users: data, total: count });
+    } catch(error) {
+        next(error);
+    }
+});
+
+// GET /users/42 → the value is sent as a bound `?`, never pasted into the SQL
+app.get('/users/:id', async (req, res, next) => {
+    try {
+        const { data } = await Query.select('*').from('users')
+            .where().attr('id').eq(Number(req.params.id))
+            .exec<User[]>([], { count: false });
+        data.length ? res.json(data[0]) : res.sendStatus(404);
+    } catch(error) {
+        next(error);
+    }
+});
+
+const server = app.listen(3000);
+
+process.on('SIGTERM', () => server.close(() => close()));
+```
+
+
+
 TypeScript
 -----------------------------------
 
