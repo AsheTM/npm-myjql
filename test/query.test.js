@@ -299,3 +299,21 @@ test('require() loads the ESM package', () => {
     ], { encoding: 'utf8' });
     assert.equal(out.trim(), 'function DELETE FROM `t`');
 });
+
+test('connect throws outside a server, toSQL still works', () => {
+    globalThis.window = {};
+    const hadNavigator = 'navigator' in globalThis;
+    const navigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    if(!hadNavigator)
+        globalThis.navigator = {};
+    try {
+        assert.throws(() => myjql.connect({}), /myjql: connect\(\) runs on a server only/);
+        assert.equal(Query.select('*').from('t').toSQL().sql, 'SELECT * FROM `t`');
+    } finally {
+        delete globalThis.window;
+        if(!hadNavigator)
+            delete globalThis.navigator;
+        else
+            Object.defineProperty(globalThis, 'navigator', navigator);
+    }
+});
